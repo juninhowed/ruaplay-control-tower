@@ -40,3 +40,4 @@ use the editor.
 - Use the shared network-data module as the source of hub identities, addresses and pole membership; orders, screens and regional filters must resolve the same hub IDs.
 - Keep simulated telemetry and replay calculations in tracking-data, separate from dispatch positions; the demo clock must not change operational hub assignments.
 - Share tracking preferences, consent and location-access audit in DemoProvider; privacy views must reflect the same session-only policy.
+- Keep leaflet stock, replenishment requests, flyer routes and announcements in the field-ops modules (pure rules in field-ops-data, actions in field-ops-state) exposed through DemoProvider; the dashboard and the agent app must read and change the same records.

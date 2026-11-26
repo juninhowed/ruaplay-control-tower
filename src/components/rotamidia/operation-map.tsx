@@ -24,6 +24,7 @@ export function OperationMap({
   hideAgents = false,
   selectedStop = -1,
   onStop,
+  pins = [],
 }: {
   route?: boolean;
   fence?: boolean;
@@ -42,6 +43,7 @@ export function OperationMap({
   hideAgents?: boolean;
   selectedStop?: number;
   onStop?: (index: number) => void;
+  pins?: { x: number; y: number }[];
 }) {
   const {
     agents,
@@ -378,6 +380,29 @@ export function OperationMap({
                       )}
                     </g>
                   ))}
+                {pins.length > 1 && (
+                  <polyline
+                    points={pins.map((p) => `${p.x},${p.y}`).join(" ")}
+                    fill="none"
+                    stroke="var(--warning)"
+                    strokeWidth="3"
+                    strokeDasharray="6 5"
+                  />
+                )}
+                {pins.map((p, i) => (
+                  <g key={`pin-${i}`} transform={`translate(${p.x} ${p.y})`}>
+                    <circle r="11" fill="var(--warning)" stroke="var(--card)" strokeWidth="3" />
+                    <text
+                      textAnchor="middle"
+                      dy="4"
+                      fontSize="11"
+                      fontWeight="700"
+                      fill="var(--primary-foreground)"
+                    >
+                      {i + 1}
+                    </text>
+                  </g>
+                ))}
                 {planned.length > 0 && (
                   <polyline
                     points={planned.map((p) => `${p.x},${p.y}`).join(" ")}

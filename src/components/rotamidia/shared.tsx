@@ -13,13 +13,39 @@ export function Status({ value }: { value: string }) {
     value === "Online" ||
     value === "Concluído" ||
     value === "Aprovada" ||
+    value === "Aceita" ||
+    value === "Entregue" ||
+    value === "Em dia" ||
+    value === "Resolvida" ||
+    value === "Fechado" ||
+    value === "Presente" ||
     value === "Dentro do perímetro"
       ? "online"
-      : value === "Em rota" || value === "Em entrega" || value === "Em coleta"
+      : value === "Em rota" ||
+          value === "Em entrega" ||
+          value === "Em coleta" ||
+          value === "Em transporte" ||
+          value === "Em campo"
         ? "route"
-        : value === "Em pausa" || value === "Aguardando" || value === "Pendente"
+        : value === "Em pausa" ||
+            value === "Aguardando" ||
+            value === "Pendente" ||
+            value === "Aguardando resposta" ||
+            value === "Rascunho" ||
+            value === "Em análise" ||
+            value === "A vencer" ||
+            value === "Atraso"
           ? "pause"
-          : value === "Vencida" || value === "Reprovada" || value === "Fora do perímetro"
+          : value === "Vencida" ||
+              value === "Reprovada" ||
+              value === "Fora do perímetro" ||
+              value === "Recusada" ||
+              value === "Divergência" ||
+              value === "Estoque baixo" ||
+              value === "Sem resposta" ||
+              value === "Aberta" ||
+              value === "Vencido" ||
+              value === "Falta"
             ? "alert"
             : "offline";
   return (
@@ -160,6 +186,57 @@ export function TabButtons({
           {t}
         </Button>
       ))}
+    </div>
+  );
+}
+
+export function StatCard({
+  label,
+  value,
+  note,
+  icon,
+  tone = "default",
+}: {
+  label: string;
+  value: string;
+  note: string;
+  icon: ReactNode;
+  tone?: "default" | "warning" | "alert";
+}) {
+  const color =
+    tone === "alert" ? "text-destructive" : tone === "warning" ? "text-warning" : "text-primary";
+  return (
+    <div className="panel kpi">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[11px] font-medium text-muted-foreground">{label}</span>
+        <span className={color}>{icon}</span>
+      </div>
+      <div className={`kpi-number ${tone === "default" ? "" : color}`}>{value}</div>
+      <p className="text-[10px] text-muted-foreground">{note}</p>
+    </div>
+  );
+}
+export function Bars({ rows, unit }: { rows: { label: string; value: number }[]; unit: string }) {
+  const max = Math.max(1, ...rows.map((r) => r.value));
+  return (
+    <div className="space-y-4 p-5">
+      {rows.map((r) => (
+        <div key={r.label}>
+          <div className="mb-1.5 flex justify-between gap-3 text-[11px]">
+            <span className="min-w-0 truncate">{r.label}</span>
+            <strong className="shrink-0">
+              {r.value.toLocaleString("pt-BR")} {unit}
+            </strong>
+          </div>
+          <div className="h-2 overflow-hidden rounded-full bg-muted">
+            <div
+              className="h-full rounded-full bg-primary"
+              style={{ width: `${(r.value / max) * 100}%` }}
+            />
+          </div>
+        </div>
+      ))}
+      {!rows.length && <p className="text-xs text-muted-foreground">Sem registros.</p>}
     </div>
   );
 }

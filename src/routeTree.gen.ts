@@ -12,16 +12,25 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AgenteRouteImport } from './routes/agente'
 import { Route as AnuncianteRouteImport } from './routes/anunciante'
+import { Route as CampanhasRouteImport } from './routes/campanhas'
 import { Route as ComoFuncionaLocalizacaoRouteImport } from './routes/como-funciona-localizacao'
 import { Route as ComprovacoesRouteImport } from './routes/comprovacoes'
+import { Route as ComunicadosRouteImport } from './routes/comunicados'
 import { Route as ConfiguracoesRastreamentoRouteImport } from './routes/configuracoes-rastreamento'
 import { Route as ConsentimentoRouteImport } from './routes/consentimento'
 import { Route as DespachoRouteImport } from './routes/despacho'
 import { Route as EquipeRouteImport } from './routes/equipe'
+import { Route as EstoqueRouteImport } from './routes/estoque'
+import { Route as FinanceiroRouteImport } from './routes/financeiro'
+import { Route as FrotaRouteImport } from './routes/frota'
+import { Route as JornadaRouteImport } from './routes/jornada'
+import { Route as OcorrenciasRouteImport } from './routes/ocorrencias'
 import { Route as PlayerRouteImport } from './routes/player'
 import { Route as PontosRouteImport } from './routes/pontos'
+import { Route as RankingRouteImport } from './routes/ranking'
 import { Route as RastreamentoRouteImport } from './routes/rastreamento'
 import { Route as RelatoriosRouteImport } from './routes/relatorios'
+import { Route as RotasPanfletagemRouteImport } from './routes/rotas-panfletagem'
 import { Route as SegurancaRouteImport } from './routes/seguranca'
 import { Route as TvsRouteImport } from './routes/tvs'
 import { Route as UnidadesRouteImport } from './routes/unidades'
@@ -41,6 +50,11 @@ const AnuncianteRoute = AnuncianteRouteImport.update({
   path: '/anunciante',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CampanhasRoute = CampanhasRouteImport.update({
+  id: '/campanhas',
+  path: '/campanhas',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ComoFuncionaLocalizacaoRoute = ComoFuncionaLocalizacaoRouteImport.update({
   id: '/como-funciona-localizacao',
   path: '/como-funciona-localizacao',
@@ -49,6 +63,11 @@ const ComoFuncionaLocalizacaoRoute = ComoFuncionaLocalizacaoRouteImport.update({
 const ComprovacoesRoute = ComprovacoesRouteImport.update({
   id: '/comprovacoes',
   path: '/comprovacoes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ComunicadosRoute = ComunicadosRouteImport.update({
+  id: '/comunicados',
+  path: '/comunicados',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ConfiguracoesRastreamentoRoute =
@@ -72,6 +91,31 @@ const EquipeRoute = EquipeRouteImport.update({
   path: '/equipe',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EstoqueRoute = EstoqueRouteImport.update({
+  id: '/estoque',
+  path: '/estoque',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FinanceiroRoute = FinanceiroRouteImport.update({
+  id: '/financeiro',
+  path: '/financeiro',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FrotaRoute = FrotaRouteImport.update({
+  id: '/frota',
+  path: '/frota',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JornadaRoute = JornadaRouteImport.update({
+  id: '/jornada',
+  path: '/jornada',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OcorrenciasRoute = OcorrenciasRouteImport.update({
+  id: '/ocorrencias',
+  path: '/ocorrencias',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PlayerRoute = PlayerRouteImport.update({
   id: '/player',
   path: '/player',
@@ -82,6 +126,11 @@ const PontosRoute = PontosRouteImport.update({
   path: '/pontos',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RankingRoute = RankingRouteImport.update({
+  id: '/ranking',
+  path: '/ranking',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RastreamentoRoute = RastreamentoRouteImport.update({
   id: '/rastreamento',
   path: '/rastreamento',
@@ -90,6 +139,11 @@ const RastreamentoRoute = RastreamentoRouteImport.update({
 const RelatoriosRoute = RelatoriosRouteImport.update({
   id: '/relatorios',
   path: '/relatorios',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RotasPanfletagemRoute = RotasPanfletagemRouteImport.update({
+  id: '/rotas-panfletagem',
+  path: '/rotas-panfletagem',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SegurancaRoute = SegurancaRouteImport.update({
@@ -112,16 +166,25 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/agente': typeof AgenteRoute
   '/anunciante': typeof AnuncianteRoute
+  '/campanhas': typeof CampanhasRoute
   '/como-funciona-localizacao': typeof ComoFuncionaLocalizacaoRoute
   '/comprovacoes': typeof ComprovacoesRoute
+  '/comunicados': typeof ComunicadosRoute
   '/configuracoes-rastreamento': typeof ConfiguracoesRastreamentoRoute
   '/consentimento': typeof ConsentimentoRoute
   '/despacho': typeof DespachoRoute
   '/equipe': typeof EquipeRoute
+  '/estoque': typeof EstoqueRoute
+  '/financeiro': typeof FinanceiroRoute
+  '/frota': typeof FrotaRoute
+  '/jornada': typeof JornadaRoute
+  '/ocorrencias': typeof OcorrenciasRoute
   '/player': typeof PlayerRoute
   '/pontos': typeof PontosRoute
+  '/ranking': typeof RankingRoute
   '/rastreamento': typeof RastreamentoRoute
   '/relatorios': typeof RelatoriosRoute
+  '/rotas-panfletagem': typeof RotasPanfletagemRoute
   '/seguranca': typeof SegurancaRoute
   '/tvs': typeof TvsRoute
   '/unidades': typeof UnidadesRoute
@@ -130,16 +193,25 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/agente': typeof AgenteRoute
   '/anunciante': typeof AnuncianteRoute
+  '/campanhas': typeof CampanhasRoute
   '/como-funciona-localizacao': typeof ComoFuncionaLocalizacaoRoute
   '/comprovacoes': typeof ComprovacoesRoute
+  '/comunicados': typeof ComunicadosRoute
   '/configuracoes-rastreamento': typeof ConfiguracoesRastreamentoRoute
   '/consentimento': typeof ConsentimentoRoute
   '/despacho': typeof DespachoRoute
   '/equipe': typeof EquipeRoute
+  '/estoque': typeof EstoqueRoute
+  '/financeiro': typeof FinanceiroRoute
+  '/frota': typeof FrotaRoute
+  '/jornada': typeof JornadaRoute
+  '/ocorrencias': typeof OcorrenciasRoute
   '/player': typeof PlayerRoute
   '/pontos': typeof PontosRoute
+  '/ranking': typeof RankingRoute
   '/rastreamento': typeof RastreamentoRoute
   '/relatorios': typeof RelatoriosRoute
+  '/rotas-panfletagem': typeof RotasPanfletagemRoute
   '/seguranca': typeof SegurancaRoute
   '/tvs': typeof TvsRoute
   '/unidades': typeof UnidadesRoute
@@ -149,16 +221,25 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/agente': typeof AgenteRoute
   '/anunciante': typeof AnuncianteRoute
+  '/campanhas': typeof CampanhasRoute
   '/como-funciona-localizacao': typeof ComoFuncionaLocalizacaoRoute
   '/comprovacoes': typeof ComprovacoesRoute
+  '/comunicados': typeof ComunicadosRoute
   '/configuracoes-rastreamento': typeof ConfiguracoesRastreamentoRoute
   '/consentimento': typeof ConsentimentoRoute
   '/despacho': typeof DespachoRoute
   '/equipe': typeof EquipeRoute
+  '/estoque': typeof EstoqueRoute
+  '/financeiro': typeof FinanceiroRoute
+  '/frota': typeof FrotaRoute
+  '/jornada': typeof JornadaRoute
+  '/ocorrencias': typeof OcorrenciasRoute
   '/player': typeof PlayerRoute
   '/pontos': typeof PontosRoute
+  '/ranking': typeof RankingRoute
   '/rastreamento': typeof RastreamentoRoute
   '/relatorios': typeof RelatoriosRoute
+  '/rotas-panfletagem': typeof RotasPanfletagemRoute
   '/seguranca': typeof SegurancaRoute
   '/tvs': typeof TvsRoute
   '/unidades': typeof UnidadesRoute
@@ -169,16 +250,25 @@ export interface FileRouteTypes {
     | '/'
     | '/agente'
     | '/anunciante'
+    | '/campanhas'
     | '/como-funciona-localizacao'
     | '/comprovacoes'
+    | '/comunicados'
     | '/configuracoes-rastreamento'
     | '/consentimento'
     | '/despacho'
     | '/equipe'
+    | '/estoque'
+    | '/financeiro'
+    | '/frota'
+    | '/jornada'
+    | '/ocorrencias'
     | '/player'
     | '/pontos'
+    | '/ranking'
     | '/rastreamento'
     | '/relatorios'
+    | '/rotas-panfletagem'
     | '/seguranca'
     | '/tvs'
     | '/unidades'
@@ -187,16 +277,25 @@ export interface FileRouteTypes {
     | '/'
     | '/agente'
     | '/anunciante'
+    | '/campanhas'
     | '/como-funciona-localizacao'
     | '/comprovacoes'
+    | '/comunicados'
     | '/configuracoes-rastreamento'
     | '/consentimento'
     | '/despacho'
     | '/equipe'
+    | '/estoque'
+    | '/financeiro'
+    | '/frota'
+    | '/jornada'
+    | '/ocorrencias'
     | '/player'
     | '/pontos'
+    | '/ranking'
     | '/rastreamento'
     | '/relatorios'
+    | '/rotas-panfletagem'
     | '/seguranca'
     | '/tvs'
     | '/unidades'
@@ -205,16 +304,25 @@ export interface FileRouteTypes {
     | '/'
     | '/agente'
     | '/anunciante'
+    | '/campanhas'
     | '/como-funciona-localizacao'
     | '/comprovacoes'
+    | '/comunicados'
     | '/configuracoes-rastreamento'
     | '/consentimento'
     | '/despacho'
     | '/equipe'
+    | '/estoque'
+    | '/financeiro'
+    | '/frota'
+    | '/jornada'
+    | '/ocorrencias'
     | '/player'
     | '/pontos'
+    | '/ranking'
     | '/rastreamento'
     | '/relatorios'
+    | '/rotas-panfletagem'
     | '/seguranca'
     | '/tvs'
     | '/unidades'
@@ -224,16 +332,25 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AgenteRoute: typeof AgenteRoute
   AnuncianteRoute: typeof AnuncianteRoute
+  CampanhasRoute: typeof CampanhasRoute
   ComoFuncionaLocalizacaoRoute: typeof ComoFuncionaLocalizacaoRoute
   ComprovacoesRoute: typeof ComprovacoesRoute
+  ComunicadosRoute: typeof ComunicadosRoute
   ConfiguracoesRastreamentoRoute: typeof ConfiguracoesRastreamentoRoute
   ConsentimentoRoute: typeof ConsentimentoRoute
   DespachoRoute: typeof DespachoRoute
   EquipeRoute: typeof EquipeRoute
+  EstoqueRoute: typeof EstoqueRoute
+  FinanceiroRoute: typeof FinanceiroRoute
+  FrotaRoute: typeof FrotaRoute
+  JornadaRoute: typeof JornadaRoute
+  OcorrenciasRoute: typeof OcorrenciasRoute
   PlayerRoute: typeof PlayerRoute
   PontosRoute: typeof PontosRoute
+  RankingRoute: typeof RankingRoute
   RastreamentoRoute: typeof RastreamentoRoute
   RelatoriosRoute: typeof RelatoriosRoute
+  RotasPanfletagemRoute: typeof RotasPanfletagemRoute
   SegurancaRoute: typeof SegurancaRoute
   TvsRoute: typeof TvsRoute
   UnidadesRoute: typeof UnidadesRoute
@@ -262,6 +379,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AnuncianteRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/campanhas': {
+      id: '/campanhas'
+      path: '/campanhas'
+      fullPath: '/campanhas'
+      preLoaderRoute: typeof CampanhasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/como-funciona-localizacao': {
       id: '/como-funciona-localizacao'
       path: '/como-funciona-localizacao'
@@ -274,6 +398,13 @@ declare module '@tanstack/react-router' {
       path: '/comprovacoes'
       fullPath: '/comprovacoes'
       preLoaderRoute: typeof ComprovacoesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/comunicados': {
+      id: '/comunicados'
+      path: '/comunicados'
+      fullPath: '/comunicados'
+      preLoaderRoute: typeof ComunicadosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/configuracoes-rastreamento': {
@@ -304,6 +435,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EquipeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/estoque': {
+      id: '/estoque'
+      path: '/estoque'
+      fullPath: '/estoque'
+      preLoaderRoute: typeof EstoqueRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/financeiro': {
+      id: '/financeiro'
+      path: '/financeiro'
+      fullPath: '/financeiro'
+      preLoaderRoute: typeof FinanceiroRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/frota': {
+      id: '/frota'
+      path: '/frota'
+      fullPath: '/frota'
+      preLoaderRoute: typeof FrotaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/jornada': {
+      id: '/jornada'
+      path: '/jornada'
+      fullPath: '/jornada'
+      preLoaderRoute: typeof JornadaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ocorrencias': {
+      id: '/ocorrencias'
+      path: '/ocorrencias'
+      fullPath: '/ocorrencias'
+      preLoaderRoute: typeof OcorrenciasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/player': {
       id: '/player'
       path: '/player'
@@ -318,6 +484,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PontosRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/ranking': {
+      id: '/ranking'
+      path: '/ranking'
+      fullPath: '/ranking'
+      preLoaderRoute: typeof RankingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/rastreamento': {
       id: '/rastreamento'
       path: '/rastreamento'
@@ -330,6 +503,13 @@ declare module '@tanstack/react-router' {
       path: '/relatorios'
       fullPath: '/relatorios'
       preLoaderRoute: typeof RelatoriosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/rotas-panfletagem': {
+      id: '/rotas-panfletagem'
+      path: '/rotas-panfletagem'
+      fullPath: '/rotas-panfletagem'
+      preLoaderRoute: typeof RotasPanfletagemRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/seguranca': {
@@ -360,16 +540,25 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AgenteRoute: AgenteRoute,
   AnuncianteRoute: AnuncianteRoute,
+  CampanhasRoute: CampanhasRoute,
   ComoFuncionaLocalizacaoRoute: ComoFuncionaLocalizacaoRoute,
   ComprovacoesRoute: ComprovacoesRoute,
+  ComunicadosRoute: ComunicadosRoute,
   ConfiguracoesRastreamentoRoute: ConfiguracoesRastreamentoRoute,
   ConsentimentoRoute: ConsentimentoRoute,
   DespachoRoute: DespachoRoute,
   EquipeRoute: EquipeRoute,
+  EstoqueRoute: EstoqueRoute,
+  FinanceiroRoute: FinanceiroRoute,
+  FrotaRoute: FrotaRoute,
+  JornadaRoute: JornadaRoute,
+  OcorrenciasRoute: OcorrenciasRoute,
   PlayerRoute: PlayerRoute,
   PontosRoute: PontosRoute,
+  RankingRoute: RankingRoute,
   RastreamentoRoute: RastreamentoRoute,
   RelatoriosRoute: RelatoriosRoute,
+  RotasPanfletagemRoute: RotasPanfletagemRoute,
   SegurancaRoute: SegurancaRoute,
   TvsRoute: TvsRoute,
   UnidadesRoute: UnidadesRoute,

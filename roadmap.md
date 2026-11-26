@@ -1,5 +1,11 @@
 # Ruaplay
 
+- [x] Estoque de material: central, controle por promotor, reposições, extrato e consumo.
+- [x] Material no aplicativo do promotor: recebimento, entregas, saldo, reposição e fechamento.
+- [x] Rotas de panfletagem com aceite no painel e no aplicativo (Curitiba e região, confirmado).
+- [x] Gestão: campanhas, financeiro, jornada, ocorrências, frota, ranking e comunicados.
+- [x] Novos cartões na Visão Geral e testes das regras de estoque, aceite e folha.
+
 - [x] Localização simulada ao vivo, cartões de agente e filtros.
 - [x] Histórico de trajetos com replay, paradas e comparação de rotas.
 - [x] Configurações, cercas, validações e consentimento LGPD.

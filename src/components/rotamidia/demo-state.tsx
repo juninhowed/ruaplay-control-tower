@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect, type ReactNode } from "react";
 import { defaultTrackingSettings } from "./tracking-data";
+import { useFieldOps } from "./field-ops-state";
 import {
   initialAgents,
   initialTVs,
@@ -38,7 +39,9 @@ function useDemoValue() {
         ].slice(0, 30),
       );
   }
+  const fieldOps = useFieldOps({ agents, setAgents, orders, setOrders });
   return {
+    ...fieldOps,
     trackingTick,
     trackingSettings,
     setTrackingSettings,

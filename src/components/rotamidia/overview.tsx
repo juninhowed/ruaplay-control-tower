@@ -15,6 +15,10 @@ import {
   CheckCheck,
   CheckCircle2,
   Radio,
+  Waypoints,
+  Truck,
+  Package,
+  Scale,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useDemo } from "./demo-state";
@@ -23,6 +27,7 @@ import { OperationMap } from "./operation-map";
 import { hubs, polos, getHub, matchesPolo } from "./network-data";
 import { PoloSelector } from "./polo-selector";
 import { toast } from "sonner";
+import { isLowStock, stockDivergence } from "./field-ops-data";
 export function Overview() {
   const {
     agents,
@@ -37,6 +42,10 @@ export function Overview() {
     selectedHub,
     setSelectedHub,
     consultLocation,
+    flyerRoutes,
+    requests,
+    materials,
+    stockRows,
   } = useDemo();
   const [period, setPeriod] = useState("Hoje, 26 nov.");
   const [agentFilter, setAgentFilter] = useState("Todos");
@@ -122,6 +131,53 @@ export function Overview() {
           warning
           icon={<TriangleAlert className="size-4" />}
         />
+      </div>
+      <div className="mb-6 grid grid-cols-2 gap-3 xl:grid-cols-4">
+        {(
+          [
+            {
+              label: "Rotas aguardando aceite",
+              value: flyerRoutes.filter((r) => r.status === "Aguardando resposta").length,
+              to: "/rotas-panfletagem",
+              icon: Waypoints,
+            },
+            {
+              label: "Reposições pendentes",
+              value: requests.filter((r) => r.status === "Pendente").length,
+              to: "/estoque",
+              icon: Truck,
+            },
+            {
+              label: "Estoque baixo",
+              value: materials.filter(isLowStock).length,
+              to: "/estoque",
+              icon: Package,
+            },
+            {
+              label: "Divergências de material",
+              value: stockRows.filter((r) => stockDivergence(r) !== 0).length,
+              to: "/estoque",
+              icon: Scale,
+            },
+          ] as const
+        ).map((c) => (
+          <Link
+            key={c.label}
+            to={c.to}
+            className="panel flex items-center gap-3 p-4 transition-colors hover:bg-accent"
+          >
+            <span
+              className={`grid size-9 shrink-0 place-items-center rounded-md ${c.value ? "bg-warning-soft text-warning" : "bg-success-soft text-success"}`}
+            >
+              <c.icon className="size-4" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-xl font-semibold">{c.value}</span>
+              <span className="block text-[11px] text-muted-foreground">{c.label}</span>
+            </span>
+            <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
+          </Link>
+        ))}
       </div>
       <div className="mb-5 grid gap-5 xl:grid-cols-[minmax(0,1fr)_294px]">
         <section className="panel">

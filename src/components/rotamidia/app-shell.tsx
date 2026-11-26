@@ -25,6 +25,15 @@ import {
   Radio,
   Settings,
   LogOut,
+  Package,
+  Waypoints,
+  Handshake,
+  Wallet,
+  CalendarClock,
+  FileWarning,
+  Bike,
+  Trophy,
+  Megaphone,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DemoModal } from "./shared";
@@ -36,12 +45,23 @@ const navigation = [
   { label: "Equipe e Frota", to: "/equipe", icon: Users },
   { label: "Roteirização e Despacho", to: "/despacho", icon: Route },
   { label: "Pontos e Cercas Virtuais", to: "/pontos", icon: MapPinned },
+  { label: "Estoque de Material", to: "/estoque", icon: Package },
+  { label: "Rotas de Panfletagem", to: "/rotas-panfletagem", icon: Waypoints },
   { label: "Comprovações", to: "/comprovacoes", icon: Camera },
   { label: "Gestão de TVs e Mídia", to: "/tvs", icon: Monitor },
   { label: "Relatórios e BI", to: "/relatorios", icon: ChartNoAxesCombined },
   { label: "Segurança e Auditoria", to: "/seguranca", icon: ShieldCheck },
   { label: "Config. de Rastreamento", to: "/configuracoes-rastreamento", icon: Settings },
   { label: "Portal do Anunciante", to: "/anunciante", icon: BriefcaseBusiness },
+] as const;
+const management = [
+  { label: "Campanhas e Clientes", to: "/campanhas", icon: Handshake },
+  { label: "Financeiro", to: "/financeiro", icon: Wallet },
+  { label: "Jornada e Presença", to: "/jornada", icon: CalendarClock },
+  { label: "Ocorrências", to: "/ocorrencias", icon: FileWarning },
+  { label: "Frota de motos", to: "/frota", icon: Bike },
+  { label: "Desempenho e Ranking", to: "/ranking", icon: Trophy },
+  { label: "Comunicados", to: "/comunicados", icon: Megaphone },
 ] as const;
 const experiences = [
   { label: "Como funciona a localização", to: "/como-funciona-localizacao", icon: HelpCircle },
@@ -62,7 +82,8 @@ export function AppShell({ children }: { children: ReactNode }) {
     document.documentElement.classList.toggle("dark", dark);
   }, [dark]);
   const current =
-    [...navigation, ...experiences].find((n) => n.to === pathname)?.label ?? "Ruaplay";
+    [...navigation, ...management, ...experiences].find((n) => n.to === pathname)?.label ??
+    "Ruaplay";
   return (
     <div>
       <aside className={`app-sidebar ${collapsed ? "collapsed" : ""}`}>
@@ -123,6 +144,23 @@ export function AppShell({ children }: { children: ReactNode }) {
                     )}
                   </>
                 )}
+              </Link>
+            ))}
+          </div>
+          <div className="sidebar-section">{collapsed ? "—" : "GESTÃO"}</div>
+          <div className="space-y-1">
+            {management.map((n) => (
+              <Link
+                key={n.to}
+                to={n.to}
+                title={collapsed ? n.label : undefined}
+                className={`nav-link ${pathname === n.to ? "active" : ""}`}
+                onClick={() => {
+                  if (window.innerWidth < 768) setCollapsed(true);
+                }}
+              >
+                <n.icon />
+                {!collapsed && <span>{n.label}</span>}
               </Link>
             ))}
           </div>
@@ -265,7 +303,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 placeholder="Digite um nome..."
               />
             </label>
-            {[...navigation, ...experiences]
+            {[...navigation, ...management, ...experiences]
               .filter((n) => n.label.toLowerCase().includes(query.toLowerCase()))
               .map((n) => (
                 <Button key={n.to} asChild variant="ghost" className="justify-start">

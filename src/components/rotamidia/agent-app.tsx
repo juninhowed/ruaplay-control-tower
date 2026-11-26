@@ -17,8 +17,6 @@ import {
   Mic,
   Phone,
   ChevronRight,
-  Plus,
-  Minus,
   CheckCircle2,
   Power,
   Route,
@@ -34,17 +32,37 @@ import { fieldPhoto, nextDeliveryStatus } from "./demo-data";
 import { useDemo } from "./demo-state";
 import { toast } from "sonner";
 import { getHub } from "./network-data";
-import { changeLeaflets } from "./demo-rules";
+import {
+  ReceiveMaterial,
+  MaterialPanel,
+  RestockScreen,
+  ClosingScreen,
+  AgentHomeExtras,
+  RouteScreen,
+  ReminderSimulator,
+} from "./agent-material";
 import { MobileTrackingStatus, LocationPermission, PromoterPerimeter } from "./mobile-tracking";
 import { pendingAfterConnection } from "./tracking-data";
 export function AgentApp() {
-  const { agents, setAgents, orders, setOrders, locationConsent } = useDemo();
+  const {
+    agents,
+    setAgents,
+    orders,
+    setOrders,
+    locationConsent,
+    stockRows,
+    flyerRoutes,
+    confirmReceipt,
+    registerDelivery,
+    closeStockRow,
+  } = useDemo();
   const [role, setRole] = useState("Promotor");
   const [screen, setScreen] = useState("login");
   const [active, setActive] = useState(false);
   const [online, setOnline] = useState(true);
   const [seconds, setSeconds] = useState(0);
-  const [count, setCount] = useState(250);
+  const [deliveries, setDeliveries] = useState<{ time: string; quantity: number }[]>([]);
+  const [routeId, setRouteId] = useState(0);
   const [proofs, setProofs] = useState(0);
   const [talk, setTalk] = useState(false);
   const [sos, setSos] = useState(false);
@@ -58,6 +76,16 @@ export function AgentApp() {
   const [pending, setPending] = useState(0);
   const agent = agents.find((a) => a.role === role);
   const agentHub = getHub(agent?.hubId);
+  const stock = role === "Promotor" ? stockRows.find((r) => r.promoter === agent?.name) : undefined;
+  const count = stock?.delivered ?? 0;
+  const offeredRoute = flyerRoutes.find((r) => r.id === routeId);
+  function endShift() {
+    setActive(false);
+    setPaused(false);
+    if (agent)
+      setAgents((prev) => prev.map((a) => (a.id === agent.id ? { ...a, status: "Offline" } : a)));
+    setScreen("summary");
+  }
   const order = orders.find((o) => o.id === selectedOrder);
   useEffect(() => {
     if (!active) return;
@@ -92,7 +120,7 @@ export function AgentApp() {
         ),
       );
     setSeconds(0);
-    setScreen("active");
+    setScreen(stock && !stock.received ? "receive" : "active");
   }
   const back = (
     <Button
@@ -190,6 +218,16 @@ export function AgentApp() {
                       Entorno • Av. Dr. Vítor do Amaral
                     </p>
                   </div>
+                  {agent && (
+                    <AgentHomeExtras
+                      name={agent.name}
+                      role={role}
+                      onOpenRoute={(id) => {
+                        setRouteId(id);
+                        setScreen("offer");
+                      }}
+                    />
+                  )}
                   <div className="mt-5">
                     <OperationMap compact fence />
                   </div>
@@ -254,30 +292,30 @@ export function AgentApp() {
                         <MapPin className="size-3" />
                         Dentro do perímetro • Entorno • Av. Dr. Vítor do Amaral
                       </div>
-                      <div className="my-5 flex items-center justify-between">
-                        <Button
-                          variant="outline"
-                          size="icon"
-                          aria-label="Diminuir panfletos"
-                          onClick={() => setCount(changeLeaflets(count, -50))}
-                        >
-                          <Minus />
-                        </Button>
-                        <div className="text-center">
-                          <p className="text-3xl font-semibold">{count.toLocaleString("pt-BR")}</p>
-                          <p className="mt-1 text-[10px] text-muted-foreground">
-                            panfletos distribuídos
+                      {stock &&
+                        (stock.closed ? (
+                          <p className="my-4 rounded-md bg-muted p-3 text-xs text-muted-foreground">
+                            Material de hoje já fechado • {count.toLocaleString("pt-BR")} panfletos
+                            distribuídos
                           </p>
-                        </div>
-                        <Button
-                          variant="outline"
-                          size="icon"
-                          aria-label="Adicionar panfletos"
-                          onClick={() => setCount(changeLeaflets(count, 50))}
-                        >
-                          <Plus />
-                        </Button>
-                      </div>
+                        ) : (
+                          <MaterialPanel
+                            row={stock}
+                            history={deliveries}
+                            onRegister={(quantity) => {
+                              registerDelivery(stock.id, quantity);
+                              const now = new Date();
+                              setDeliveries((list) => [
+                                {
+                                  quantity,
+                                  time: `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`,
+                                },
+                                ...list,
+                              ]);
+                            }}
+                            onRestock={() => setScreen("restock")}
+                          />
+                        ))}
                       <Button className="h-11 w-full" onClick={() => setScreen("photo")}>
                         <Camera />
                         Tirar foto de comprovação
@@ -352,18 +390,44 @@ export function AgentApp() {
                       variant="outline"
                       className="flex-1 text-xs"
                       onClick={() => {
-                        setActive(false);
-                        setPaused(false);
-                        if (agent)
-                          setAgents((prev) =>
-                            prev.map((a) => (a.id === agent.id ? { ...a, status: "Offline" } : a)),
-                          );
-                        setScreen("summary");
+                        if (stock && stock.received && !stock.closed) setScreen("closing");
+                        else endShift();
                       }}
                     >
                       Encerrar turno
                     </Button>
                   </div>
+                </>
+              ) : screen === "receive" && stock ? (
+                <ReceiveMaterial
+                  row={stock}
+                  onConfirm={() => {
+                    confirmReceipt(stock.id);
+                    setScreen("active");
+                    toast.success("Recebimento confirmado");
+                  }}
+                />
+              ) : screen === "restock" && stock ? (
+                <>
+                  {back}
+                  <RestockScreen row={stock} />
+                </>
+              ) : screen === "closing" && stock ? (
+                <>
+                  {back}
+                  <ClosingScreen
+                    row={stock}
+                    onConfirm={(lost) => {
+                      closeStockRow(stock.id, lost);
+                      endShift();
+                      toast.success("Fechamento do material confirmado");
+                    }}
+                  />
+                </>
+              ) : screen === "offer" && offeredRoute ? (
+                <>
+                  {back}
+                  <RouteScreen route={offeredRoute} onBack={() => setScreen("home")} />
                 </>
               ) : screen === "photo" ? (
                 <>
@@ -568,7 +632,9 @@ export function AgentApp() {
                 </div>
               ) : null}
             </div>
-            {!["login", "face", "photo", "summary", "permission"].includes(screen) && (
+            {!["login", "face", "photo", "summary", "permission", "receive", "closing"].includes(
+              screen,
+            ) && (
               <nav className="phone-nav">
                 {[
                   { label: "Início", icon: Home, to: active ? "active" : "home" },
@@ -664,6 +730,7 @@ export function AgentApp() {
               {paused ? "Rastreamento pausado" : active ? "Rastreamento ativo" : "Fora do turno"}
             </p>
           </div>
+          {role === "Promotor" && agent && <ReminderSimulator name={agent.name} />}
           <div className="py-6">
             <h3 className="mb-4 text-sm font-semibold">Atividade do turno</h3>
             <div className="space-y-5 border-l pl-5">
