@@ -505,6 +505,12 @@ export function FencesPage() {
   const [name, setName] = useState("");
   const [open, setOpen] = useState(false);
   const [polygons, setPolygons] = useState<{ x: number; y: number }[][]>([]);
+  const [fenceConfig, setFenceConfig] = useState<
+    Record<number, { tolerance: number; readings: number }>
+  >({});
+  const [configPoint, setConfigPoint] = useState<number | null>(null);
+  const [tolerance, setTolerance] = useState(25);
+  const [readings, setReadings] = useState(3);
   return (
     <>
       <PageHeading
@@ -567,10 +573,66 @@ export function FencesPage() {
                   {getHub(p.hubId)?.name} • {p.agent} • {p.time}
                 </p>
                 <Status value={p.inside ? "Dentro do perímetro" : "Fora do perímetro"} />
+                <p className="mt-3 text-[10px] text-muted-foreground">
+                  Tolerância: {fenceConfig[p.id]?.tolerance ?? 25} m • Alerta após{" "}
+                  {fenceConfig[p.id]?.readings ?? 3} leituras fora
+                </p>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="mt-3 w-full text-xs"
+                  onClick={() => {
+                    setConfigPoint(p.id);
+                    setTolerance(fenceConfig[p.id]?.tolerance ?? 25);
+                    setReadings(fenceConfig[p.id]?.readings ?? 3);
+                  }}
+                >
+                  Configurar cerca
+                </Button>
               </article>
             ))}
         </section>
       </div>
+      <DemoModal
+        title="Configurações da cerca"
+        open={configPoint !== null}
+        onClose={() => setConfigPoint(null)}
+      >
+        <form
+          className="grid gap-4"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (configPoint === null) return;
+            setFenceConfig((prev) => ({ ...prev, [configPoint]: { tolerance, readings } }));
+            setConfigPoint(null);
+            toast.success("Configurações da cerca salvas na sessão");
+          }}
+        >
+          <label>
+            Margem de tolerância (m)
+            <input
+              required
+              type="number"
+              min="0"
+              max="500"
+              value={tolerance}
+              onChange={(e) => setTolerance(Number(e.target.value))}
+            />
+          </label>
+          <label>
+            Alertar após leituras seguidas fora do perímetro
+            <input
+              required
+              type="number"
+              min="1"
+              max="20"
+              value={readings}
+              onChange={(e) => setReadings(Number(e.target.value))}
+            />
+          </label>
+          <Button type="submit">Salvar configurações da cerca</Button>
+        </form>
+      </DemoModal>
       <DemoModal title="Nova cerca virtual" open={open} onClose={() => setOpen(false)}>
         <label>
           Hub de apoio
@@ -597,13 +659,35 @@ export function FencesPage() {
             <option>Mariana Costa</option>
           </select>
         </label>
+        <label>
+          Margem de tolerância (m)
+          <input
+            type="number"
+            min="0"
+            max="500"
+            value={tolerance}
+            onChange={(e) => setTolerance(Number(e.target.value))}
+          />
+        </label>
+        <label>
+          Leituras seguidas fora para alertar
+          <input
+            type="number"
+            min="1"
+            max="20"
+            value={readings}
+            onChange={(e) => setReadings(Number(e.target.value))}
+          />
+        </label>
         <Button
           disabled={!name.trim()}
           onClick={() => {
+            const pointId = Date.now();
+            setFenceConfig((prev) => ({ ...prev, [pointId]: { tolerance, readings } }));
             setList([
               ...list,
               {
-                id: Date.now(),
+                id: pointId,
                 name,
                 hubId,
                 agent: "Ana Oliveira",
@@ -743,10 +827,7 @@ export function EvidencePage() {
                 <p className="my-2 text-xs text-muted-foreground">
                   {i.point} • {i.count} panfletos
                 </p>
-                <span className="flex items-center gap-1.5 text-[10px] text-success">
-                  <ShieldCheck className="size-3" />
-                  Localização e horário verificados • simulação
-                </span>
+                <EvidenceValidation />
                 <div className="mt-4 flex gap-2">
                   {i.status === "Pendente" ? (
                     <>
@@ -793,6 +874,7 @@ export function EvidencePage() {
               {current.agent} • {current.point}
             </p>
             <Status value={current.status} />
+            <EvidenceValidation />
             <p className="text-xs text-muted-foreground">
               {current.count} panfletos • {current.time} • Coordenadas: Localização simulada •
               Araucária / Curitiba
@@ -801,5 +883,19 @@ export function EvidencePage() {
         )}
       </DemoModal>
     </>
+  );
+}
+function EvidenceValidation() {
+  return (
+    <div className="grid gap-1.5 text-[10px] text-success">
+      {["Dentro da cerca", "Horário do turno OK", "Verificação anti-fraude aprovada"].map(
+        (label) => (
+          <span key={label} className="flex items-center gap-1.5">
+            <ShieldCheck className="size-3" />
+            {label}
+          </span>
+        ),
+      )}
+    </div>
   );
 }

@@ -38,3 +38,5 @@ use the editor.
 - Define all visual colors, map styling and device layouts in the global semantic design system; both themes must use the same roles.
 - Use react-zoom-pan-pinch for illustrative maps and local mock transitions for device capabilities; no map API, location tracking or device permissions are needed.
 - Use the shared network-data module as the source of hub identities, addresses and pole membership; orders, screens and regional filters must resolve the same hub IDs.
+- Keep simulated telemetry and replay calculations in tracking-data, separate from dispatch positions; the demo clock must not change operational hub assignments.
+- Share tracking preferences, consent and location-access audit in DemoProvider; privacy views must reflect the same session-only policy.

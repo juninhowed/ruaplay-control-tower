@@ -31,6 +31,7 @@ import { DemoModal } from "./shared";
 import { useDemo } from "./demo-state";
 const navigation = [
   { label: "Visão Geral", to: "/", icon: LayoutDashboard },
+  { label: "Rastreamento e Histórico", to: "/rastreamento", icon: Radio },
   { label: "Unidades e Polos", to: "/unidades", icon: Store },
   { label: "Equipe e Frota", to: "/equipe", icon: Users },
   { label: "Roteirização e Despacho", to: "/despacho", icon: Route },
@@ -39,9 +40,11 @@ const navigation = [
   { label: "Gestão de TVs e Mídia", to: "/tvs", icon: Monitor },
   { label: "Relatórios e BI", to: "/relatorios", icon: ChartNoAxesCombined },
   { label: "Segurança e Auditoria", to: "/seguranca", icon: ShieldCheck },
+  { label: "Config. de Rastreamento", to: "/configuracoes-rastreamento", icon: Settings },
   { label: "Portal do Anunciante", to: "/anunciante", icon: BriefcaseBusiness },
 ] as const;
 const experiences = [
+  { label: "Como funciona a localização", to: "/como-funciona-localizacao", icon: HelpCircle },
   { label: "App do Agente", to: "/agente", icon: Smartphone },
   { label: "Player de TV", to: "/player", icon: PlaySquare },
 ] as const;

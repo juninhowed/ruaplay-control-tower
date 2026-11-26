@@ -27,6 +27,8 @@ import { Button } from "@/components/ui/button";
 import { PageHeading, TabButtons, DemoModal, KPI, Status, PeriodPicker } from "./shared";
 import { chartData, fieldPhoto } from "./demo-data";
 import { toast } from "sonner";
+import { Link } from "@tanstack/react-router";
+import { useDemo } from "./demo-state";
 const proofRows = [
   { campaign: "Ofertas Araucária • Mercadão", tv: "TV Araucária", plays: 1248, time: "3h 28min" },
   { campaign: "Conecta Sul • Mercadão", tv: "TV Izaac", plays: 864, time: "2h 24min" },
@@ -235,10 +237,15 @@ const audit = [
   ["13:15", "Junior Cirilo", "Atualizou escala semanal", "Equipe"],
 ];
 export function SecurityPage() {
+  const {
+    locationAudit,
+    locationConsent,
+    setLocationConsent,
+    trackingSettings,
+    setTrackingSettings,
+  } = useDemo();
   const [tab, setTab] = useState("Auditoria");
   const [mfa, setMfa] = useState(true);
-  const [consent, setConsent] = useState(true);
-  const [retention, setRetention] = useState("90 dias");
   const [modal, setModal] = useState(false);
   return (
     <>
@@ -273,7 +280,7 @@ export function SecurityPage() {
                 </tr>
               </thead>
               <tbody>
-                {audit.map((a, i) => (
+                {[...locationAudit, ...audit].map((a, i) => (
                   <tr key={i}>
                     {a.map((v, j) => (
                       <td key={j}>{v}</td>
@@ -348,26 +355,44 @@ export function SecurityPage() {
               <input
                 type="checkbox"
                 className="mt-0.5 size-4"
-                checked={consent}
-                onChange={(e) => setConsent(e.target.checked)}
+                checked={locationConsent}
+                onChange={(e) => setLocationConsent(e.target.checked)}
               />
               <span>
                 Consentimento demonstrativo para uso de dados de localização durante o turno.
               </span>
             </label>
           </div>
+          <Button asChild variant="outline" className="mt-4">
+            <Link to="/consentimento">
+              <ShieldCheck />
+              Abrir consentimento LGPD
+            </Link>
+          </Button>
           <div className="py-6">
             <h2 className="mb-3 text-lg font-semibold">Retenção dos dados</h2>
             <p className="mb-4 text-sm text-muted-foreground">
-              Política ilustrativa: após o período escolhido, dados de localização seriam
-              anonimizados. Nenhuma exclusão real será executada.
+              Política ilustrativa: após o período escolhido, dados de localização seriam apagados.
+              Nenhuma exclusão real será executada.
             </p>
             <label className="max-w-xs">
               Período de retenção
-              <select value={retention} onChange={(e) => setRetention(e.target.value)}>
-                <option>30 dias</option>
-                <option>90 dias</option>
-                <option>180 dias</option>
+              <select
+                value={trackingSettings.retentionDays}
+                onChange={(e) =>
+                  setTrackingSettings((prev) => ({
+                    ...prev,
+                    retentionDays: Number(e.target.value),
+                  }))
+                }
+              >
+                {[...new Set([30, 90, 180, trackingSettings.retentionDays])]
+                  .sort((a, b) => a - b)
+                  .map((days) => (
+                    <option key={days} value={days}>
+                      {days} dias
+                    </option>
+                  ))}
               </select>
             </label>
             <Button

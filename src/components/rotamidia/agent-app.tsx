@@ -35,8 +35,10 @@ import { useDemo } from "./demo-state";
 import { toast } from "sonner";
 import { getHub } from "./network-data";
 import { changeLeaflets } from "./demo-rules";
+import { MobileTrackingStatus, LocationPermission, PromoterPerimeter } from "./mobile-tracking";
+import { pendingAfterConnection } from "./tracking-data";
 export function AgentApp() {
-  const { agents, orders, setOrders } = useDemo();
+  const { agents, setAgents, orders, setOrders, locationConsent } = useDemo();
   const [role, setRole] = useState("Promotor");
   const [screen, setScreen] = useState("login");
   const [active, setActive] = useState(false);
@@ -47,6 +49,13 @@ export function AgentApp() {
   const [talk, setTalk] = useState(false);
   const [sos, setSos] = useState(false);
   const [selectedOrder, setSelectedOrder] = useState(1043);
+  const [paused, setPaused] = useState(false);
+  const [pauseOpen, setPauseOpen] = useState(false);
+  const [pauseReason, setPauseReason] = useState("Almoço");
+  const [nearEdge, setNearEdge] = useState(false);
+  const [gpsWeak, setGpsWeak] = useState(false);
+  const [battery, setBattery] = useState(78);
+  const [pending, setPending] = useState(0);
   const agent = agents.find((a) => a.role === role);
   const agentHub = getHub(agent?.hubId);
   const order = orders.find((o) => o.id === selectedOrder);
@@ -57,13 +66,31 @@ export function AgentApp() {
   }, [active]);
   const timer = `${String(Math.floor(seconds / 3600)).padStart(2, "0")}:${String(Math.floor(seconds / 60) % 60).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
   function changeRole(s: string) {
+    if (active && agent)
+      setAgents((prev) => prev.map((a) => (a.id === agent.id ? { ...a, status: "Offline" } : a)));
     setRole(s);
     setScreen("login");
     setActive(false);
     setSeconds(0);
+    setPaused(false);
+    setNearEdge(false);
   }
   function start() {
+    if (!locationConsent) {
+      setScreen("permission");
+      return;
+    }
+    beginShift();
+  }
+  function beginShift() {
     setActive(true);
+    setPaused(false);
+    if (agent)
+      setAgents((prev) =>
+        prev.map((a) =>
+          a.id === agent.id ? { ...a, status: role === "Motoboy" ? "Em rota" : "Online" } : a,
+        ),
+      );
     setSeconds(0);
     setScreen("active");
   }
@@ -95,11 +122,22 @@ export function AgentApp() {
               <span>● ▰</span>
             </div>
             <div className="phone-content">
-              {!online && (
+              {!online && active && (
                 <div className="mb-3 flex items-center gap-2 rounded bg-warning-soft p-2 text-[10px] text-warning">
                   <WifiOff className="size-3" />
-                  Offline — sincronizando quando reconectar
+                  <span>
+                    Sem internet. Guardando sua localização e sincronizando quando reconectar
+                    <strong className="mt-1 block">{pending} pontos pendentes</strong>
+                  </span>
                 </div>
+              )}
+              {active && (
+                <MobileTrackingStatus
+                  active={active}
+                  paused={paused}
+                  gpsWeak={gpsWeak}
+                  battery={battery}
+                />
               )}
               {screen === "login" ? (
                 <div className="flex min-h-[470px] flex-col items-center justify-center text-center">
@@ -193,6 +231,8 @@ export function AgentApp() {
                     Confirmar local e iniciar
                   </Button>
                 </>
+              ) : screen === "permission" ? (
+                <LocationPermission onAccept={beginShift} />
               ) : screen === "active" ? (
                 <>
                   <div className="flex items-center justify-between">
@@ -209,7 +249,7 @@ export function AgentApp() {
                   </div>
                   {role === "Promotor" ? (
                     <>
-                      <OperationMap compact fence />
+                      <PromoterPerimeter nearEdge={nearEdge} />
                       <div className="mt-2 flex items-center gap-1 text-[10px] text-success">
                         <MapPin className="size-3" />
                         Dentro do perímetro • Entorno • Av. Dr. Vítor do Amaral
@@ -278,6 +318,31 @@ export function AgentApp() {
                       </Button>
                     </>
                   )}
+                  <Button
+                    variant="outline"
+                    className="mt-4 w-full text-xs"
+                    onClick={() => {
+                      if (paused) {
+                        setPaused(false);
+                        if (agent)
+                          setAgents((prev) =>
+                            prev.map((a) =>
+                              a.id === agent.id
+                                ? { ...a, status: role === "Motoboy" ? "Em rota" : "Online" }
+                                : a,
+                            ),
+                          );
+                      } else setPauseOpen(true);
+                    }}
+                  >
+                    {paused ? <Play /> : <Clock />}
+                    {paused ? "Retomar rastreamento" : "Pausar rastreamento"}
+                  </Button>
+                  {paused && (
+                    <p className="mt-2 text-center text-[10px] text-muted-foreground">
+                      Intervalo • {pauseReason} • Coleta pausada
+                    </p>
+                  )}
                   <div className="mt-4 flex gap-2">
                     <Button variant="destructive" className="flex-1" onClick={() => setSos(true)}>
                       <Phone />
@@ -288,6 +353,11 @@ export function AgentApp() {
                       className="flex-1 text-xs"
                       onClick={() => {
                         setActive(false);
+                        setPaused(false);
+                        if (agent)
+                          setAgents((prev) =>
+                            prev.map((a) => (a.id === agent.id ? { ...a, status: "Offline" } : a)),
+                          );
                         setScreen("summary");
                       }}
                     >
@@ -427,6 +497,11 @@ export function AgentApp() {
                     className="mt-5 w-full"
                     onClick={() => {
                       setActive(false);
+                      setPaused(false);
+                      if (agent)
+                        setAgents((prev) =>
+                          prev.map((a) => (a.id === agent.id ? { ...a, status: "Offline" } : a)),
+                        );
                       setScreen("login");
                     }}
                   >
@@ -493,7 +568,7 @@ export function AgentApp() {
                 </div>
               ) : null}
             </div>
-            {!["login", "face", "photo", "summary"].includes(screen) && (
+            {!["login", "face", "photo", "summary", "permission"].includes(screen) && (
               <nav className="phone-nav">
                 {[
                   { label: "Início", icon: Home, to: active ? "active" : "home" },
@@ -535,6 +610,7 @@ export function AgentApp() {
                 variant="outline"
                 onClick={() => {
                   setOnline(!online);
+                  setPending(pendingAfterConnection(!online, 12));
                   if (!online) toast.success("Sincronização demonstrativa concluída");
                 }}
               >
@@ -554,6 +630,39 @@ export function AgentApp() {
               <span className="text-muted-foreground">Comprovações</span>
               <span>{proofs} nesta sessão</span>
             </div>
+          </div>
+          <div className="grid gap-3 border-b py-5">
+            <h3 className="text-xs font-semibold">Condições do dispositivo • Simulação</h3>
+            <Button
+              variant="outline"
+              className="justify-start text-xs"
+              onClick={() => setBattery(battery === 12 ? 78 : 12)}
+            >
+              <TriangleAlert />
+              {battery === 12 ? "Restaurar bateria" : "Simular bateria baixa"}
+            </Button>
+            <Button
+              variant="outline"
+              className="justify-start text-xs"
+              onClick={() => setGpsWeak(!gpsWeak)}
+            >
+              <MapPin />
+              {gpsWeak ? "Restaurar sinal GPS" : "Simular sinal GPS fraco"}
+            </Button>
+            {role === "Promotor" && (
+              <Button
+                variant="outline"
+                className="justify-start text-xs"
+                onClick={() => setNearEdge(!nearEdge)}
+              >
+                <Navigation />
+                {nearEdge ? "Voltar ao centro do perímetro" : "Aproximar da borda"}
+              </Button>
+            )}
+            <p className="text-[10px] text-muted-foreground">
+              {pending} pontos pendentes •{" "}
+              {paused ? "Rastreamento pausado" : active ? "Rastreamento ativo" : "Fora do turno"}
+            </p>
           </div>
           <div className="py-6">
             <h3 className="mb-4 text-sm font-semibold">Atividade do turno</h3>
@@ -590,6 +699,31 @@ export function AgentApp() {
           </div>
         </div>
       </div>
+      <DemoModal title="Pausar rastreamento" open={pauseOpen} onClose={() => setPauseOpen(false)}>
+        <label>
+          Motivo do intervalo
+          <select value={pauseReason} onChange={(e) => setPauseReason(e.target.value)}>
+            {["Almoço", "Banheiro", "Abastecimento"].map((reason) => (
+              <option key={reason}>{reason}</option>
+            ))}
+          </select>
+        </label>
+        <p className="text-xs text-muted-foreground">
+          A localização deixa de ser coletada durante a pausa.
+        </p>
+        <Button
+          onClick={() => {
+            setPaused(true);
+            setPauseOpen(false);
+            if (agent)
+              setAgents((prev) =>
+                prev.map((a) => (a.id === agent.id ? { ...a, status: "Em pausa" } : a)),
+              );
+          }}
+        >
+          Confirmar pausa
+        </Button>
+      </DemoModal>
       <DemoModal title="Acionar SOS" open={sos} onClose={() => setSos(false)}>
         <div className="flex gap-3 text-destructive">
           <TriangleAlert />

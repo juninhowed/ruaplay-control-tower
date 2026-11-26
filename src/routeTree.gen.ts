@@ -12,11 +12,15 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AgenteRouteImport } from './routes/agente'
 import { Route as AnuncianteRouteImport } from './routes/anunciante'
+import { Route as ComoFuncionaLocalizacaoRouteImport } from './routes/como-funciona-localizacao'
 import { Route as ComprovacoesRouteImport } from './routes/comprovacoes'
+import { Route as ConfiguracoesRastreamentoRouteImport } from './routes/configuracoes-rastreamento'
+import { Route as ConsentimentoRouteImport } from './routes/consentimento'
 import { Route as DespachoRouteImport } from './routes/despacho'
 import { Route as EquipeRouteImport } from './routes/equipe'
 import { Route as PlayerRouteImport } from './routes/player'
 import { Route as PontosRouteImport } from './routes/pontos'
+import { Route as RastreamentoRouteImport } from './routes/rastreamento'
 import { Route as RelatoriosRouteImport } from './routes/relatorios'
 import { Route as SegurancaRouteImport } from './routes/seguranca'
 import { Route as TvsRouteImport } from './routes/tvs'
@@ -37,9 +41,25 @@ const AnuncianteRoute = AnuncianteRouteImport.update({
   path: '/anunciante',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ComoFuncionaLocalizacaoRoute = ComoFuncionaLocalizacaoRouteImport.update({
+  id: '/como-funciona-localizacao',
+  path: '/como-funciona-localizacao',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ComprovacoesRoute = ComprovacoesRouteImport.update({
   id: '/comprovacoes',
   path: '/comprovacoes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConfiguracoesRastreamentoRoute =
+  ConfiguracoesRastreamentoRouteImport.update({
+    id: '/configuracoes-rastreamento',
+    path: '/configuracoes-rastreamento',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ConsentimentoRoute = ConsentimentoRouteImport.update({
+  id: '/consentimento',
+  path: '/consentimento',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DespachoRoute = DespachoRouteImport.update({
@@ -60,6 +80,11 @@ const PlayerRoute = PlayerRouteImport.update({
 const PontosRoute = PontosRouteImport.update({
   id: '/pontos',
   path: '/pontos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RastreamentoRoute = RastreamentoRouteImport.update({
+  id: '/rastreamento',
+  path: '/rastreamento',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RelatoriosRoute = RelatoriosRouteImport.update({
@@ -87,11 +112,15 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/agente': typeof AgenteRoute
   '/anunciante': typeof AnuncianteRoute
+  '/como-funciona-localizacao': typeof ComoFuncionaLocalizacaoRoute
   '/comprovacoes': typeof ComprovacoesRoute
+  '/configuracoes-rastreamento': typeof ConfiguracoesRastreamentoRoute
+  '/consentimento': typeof ConsentimentoRoute
   '/despacho': typeof DespachoRoute
   '/equipe': typeof EquipeRoute
   '/player': typeof PlayerRoute
   '/pontos': typeof PontosRoute
+  '/rastreamento': typeof RastreamentoRoute
   '/relatorios': typeof RelatoriosRoute
   '/seguranca': typeof SegurancaRoute
   '/tvs': typeof TvsRoute
@@ -101,11 +130,15 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/agente': typeof AgenteRoute
   '/anunciante': typeof AnuncianteRoute
+  '/como-funciona-localizacao': typeof ComoFuncionaLocalizacaoRoute
   '/comprovacoes': typeof ComprovacoesRoute
+  '/configuracoes-rastreamento': typeof ConfiguracoesRastreamentoRoute
+  '/consentimento': typeof ConsentimentoRoute
   '/despacho': typeof DespachoRoute
   '/equipe': typeof EquipeRoute
   '/player': typeof PlayerRoute
   '/pontos': typeof PontosRoute
+  '/rastreamento': typeof RastreamentoRoute
   '/relatorios': typeof RelatoriosRoute
   '/seguranca': typeof SegurancaRoute
   '/tvs': typeof TvsRoute
@@ -116,11 +149,15 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/agente': typeof AgenteRoute
   '/anunciante': typeof AnuncianteRoute
+  '/como-funciona-localizacao': typeof ComoFuncionaLocalizacaoRoute
   '/comprovacoes': typeof ComprovacoesRoute
+  '/configuracoes-rastreamento': typeof ConfiguracoesRastreamentoRoute
+  '/consentimento': typeof ConsentimentoRoute
   '/despacho': typeof DespachoRoute
   '/equipe': typeof EquipeRoute
   '/player': typeof PlayerRoute
   '/pontos': typeof PontosRoute
+  '/rastreamento': typeof RastreamentoRoute
   '/relatorios': typeof RelatoriosRoute
   '/seguranca': typeof SegurancaRoute
   '/tvs': typeof TvsRoute
@@ -132,11 +169,15 @@ export interface FileRouteTypes {
     | '/'
     | '/agente'
     | '/anunciante'
+    | '/como-funciona-localizacao'
     | '/comprovacoes'
+    | '/configuracoes-rastreamento'
+    | '/consentimento'
     | '/despacho'
     | '/equipe'
     | '/player'
     | '/pontos'
+    | '/rastreamento'
     | '/relatorios'
     | '/seguranca'
     | '/tvs'
@@ -146,11 +187,15 @@ export interface FileRouteTypes {
     | '/'
     | '/agente'
     | '/anunciante'
+    | '/como-funciona-localizacao'
     | '/comprovacoes'
+    | '/configuracoes-rastreamento'
+    | '/consentimento'
     | '/despacho'
     | '/equipe'
     | '/player'
     | '/pontos'
+    | '/rastreamento'
     | '/relatorios'
     | '/seguranca'
     | '/tvs'
@@ -160,11 +205,15 @@ export interface FileRouteTypes {
     | '/'
     | '/agente'
     | '/anunciante'
+    | '/como-funciona-localizacao'
     | '/comprovacoes'
+    | '/configuracoes-rastreamento'
+    | '/consentimento'
     | '/despacho'
     | '/equipe'
     | '/player'
     | '/pontos'
+    | '/rastreamento'
     | '/relatorios'
     | '/seguranca'
     | '/tvs'
@@ -175,11 +224,15 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AgenteRoute: typeof AgenteRoute
   AnuncianteRoute: typeof AnuncianteRoute
+  ComoFuncionaLocalizacaoRoute: typeof ComoFuncionaLocalizacaoRoute
   ComprovacoesRoute: typeof ComprovacoesRoute
+  ConfiguracoesRastreamentoRoute: typeof ConfiguracoesRastreamentoRoute
+  ConsentimentoRoute: typeof ConsentimentoRoute
   DespachoRoute: typeof DespachoRoute
   EquipeRoute: typeof EquipeRoute
   PlayerRoute: typeof PlayerRoute
   PontosRoute: typeof PontosRoute
+  RastreamentoRoute: typeof RastreamentoRoute
   RelatoriosRoute: typeof RelatoriosRoute
   SegurancaRoute: typeof SegurancaRoute
   TvsRoute: typeof TvsRoute
@@ -209,11 +262,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AnuncianteRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/como-funciona-localizacao': {
+      id: '/como-funciona-localizacao'
+      path: '/como-funciona-localizacao'
+      fullPath: '/como-funciona-localizacao'
+      preLoaderRoute: typeof ComoFuncionaLocalizacaoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/comprovacoes': {
       id: '/comprovacoes'
       path: '/comprovacoes'
       fullPath: '/comprovacoes'
       preLoaderRoute: typeof ComprovacoesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/configuracoes-rastreamento': {
+      id: '/configuracoes-rastreamento'
+      path: '/configuracoes-rastreamento'
+      fullPath: '/configuracoes-rastreamento'
+      preLoaderRoute: typeof ConfiguracoesRastreamentoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/consentimento': {
+      id: '/consentimento'
+      path: '/consentimento'
+      fullPath: '/consentimento'
+      preLoaderRoute: typeof ConsentimentoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/despacho': {
@@ -242,6 +316,13 @@ declare module '@tanstack/react-router' {
       path: '/pontos'
       fullPath: '/pontos'
       preLoaderRoute: typeof PontosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/rastreamento': {
+      id: '/rastreamento'
+      path: '/rastreamento'
+      fullPath: '/rastreamento'
+      preLoaderRoute: typeof RastreamentoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/relatorios': {
@@ -279,11 +360,15 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AgenteRoute: AgenteRoute,
   AnuncianteRoute: AnuncianteRoute,
+  ComoFuncionaLocalizacaoRoute: ComoFuncionaLocalizacaoRoute,
   ComprovacoesRoute: ComprovacoesRoute,
+  ConfiguracoesRastreamentoRoute: ConfiguracoesRastreamentoRoute,
+  ConsentimentoRoute: ConsentimentoRoute,
   DespachoRoute: DespachoRoute,
   EquipeRoute: EquipeRoute,
   PlayerRoute: PlayerRoute,
   PontosRoute: PontosRoute,
+  RastreamentoRoute: RastreamentoRoute,
   RelatoriosRoute: RelatoriosRoute,
   SegurancaRoute: SegurancaRoute,
   TvsRoute: TvsRoute,

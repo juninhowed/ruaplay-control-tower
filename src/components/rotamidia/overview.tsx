@@ -36,12 +36,22 @@ export function Overview() {
     setPolo,
     selectedHub,
     setSelectedHub,
+    consultLocation,
   } = useDemo();
   const [period, setPeriod] = useState("Hoje, 26 nov.");
   const [agentFilter, setAgentFilter] = useState("Todos");
+  const [statusFilter, setStatusFilter] = useState("Todos");
+  const [agentQuery, setAgentQuery] = useState("");
   const [filters, setFilters] = useState(false);
   const [detail, setDetail] = useState<number | null>(null);
   const regionalAgents = agents.filter((a) => matchesPolo(a.hubId, polo));
+  const filteredAgents = regionalAgents.filter(
+    (a) =>
+      (agentFilter === "Todos" ||
+        (agentFilter === "Motoboys" ? a.role === "Motoboy" : a.role === "Promotor")) &&
+      (statusFilter === "Todos" || a.status === statusFilter) &&
+      a.name.toLocaleLowerCase("pt-BR").includes(agentQuery.toLocaleLowerCase("pt-BR")),
+  );
   const regionalTVs = tvs.filter((t) => matchesPolo(t.hubId, polo));
   const regionalHubs = hubs.filter((h) => polo === "todos" || h.polo === polo);
   const activeAlerts = alerts.filter((a) => !a.resolved);
@@ -124,11 +134,11 @@ export function Overview() {
               </span>
             </div>
             <span className="flex items-center gap-1.5 text-[10px] text-success">
-              <Radio className="size-3" />
+              <span className="live-dot" />
               Ao vivo
             </span>
           </div>
-          <OperationMap />
+          <OperationMap live agentIds={filteredAgents.map((a) => a.id)} />
           <div className="flex h-10 items-center justify-between px-4 text-[10px] text-muted-foreground">
             <span>
               {selected ? (
@@ -170,30 +180,42 @@ export function Overview() {
               </Button>
             ))}
           </div>
-          <div>
-            {regionalAgents
-              .filter(
-                (a) =>
-                  agentFilter === "Todos" ||
-                  (agentFilter === "Motoboys" ? a.role === "Motoboy" : a.role === "Promotor"),
-              )
-              .map((a) => (
-                <Button
-                  key={a.id}
-                  variant="ghost"
-                  className={`flex h-auto w-full justify-start gap-3 rounded-none border-b px-4 py-3.5 ${selectedAgent === a.id ? "bg-accent" : ""}`}
-                  onClick={() => setSelectedAgent(a.id)}
-                >
-                  <img src={a.photo} alt={a.name} className="avatar" />
-                  <div className="min-w-0 flex-1 text-left">
-                    <div className="text-[11px] font-semibold">{a.name}</div>
-                    <div className="mt-1 text-[10px] font-normal text-muted-foreground">
-                      {a.role}
-                    </div>
-                  </div>
-                  <Status value={a.status} />
-                </Button>
+          <div className="grid gap-2 border-b px-4 py-3">
+            <input
+              aria-label="Buscar agente no mapa"
+              placeholder="Buscar por nome..."
+              className="text-xs"
+              value={agentQuery}
+              onChange={(e) => setAgentQuery(e.target.value)}
+            />
+            <select
+              aria-label="Filtrar status do agente"
+              className="text-xs"
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+            >
+              {["Todos", "Online", "Em rota", "Em pausa", "Offline"].map((s) => (
+                <option key={s}>{s}</option>
               ))}
+            </select>
+          </div>
+          <div>
+            {filteredAgents.map((a) => (
+              <Button
+                key={a.id}
+                variant="ghost"
+                className={`flex h-auto w-full justify-start gap-3 rounded-none border-b px-4 py-3.5 ${selectedAgent === a.id ? "bg-accent" : ""}`}
+                onClick={() => consultLocation(a.id)}
+              >
+                <img src={a.photo} alt={a.name} className="avatar" />
+                <div className="min-w-0 flex-1 text-left">
+                  <div className="text-[11px] font-semibold">{a.name}</div>
+                  <div className="mt-1 text-[10px] font-normal text-muted-foreground">{a.role}</div>
+                </div>
+                <Status value={a.status} />
+              </Button>
+            ))}
+            {!filteredAgents.length && <p className="empty-note">Nenhum agente encontrado.</p>}
           </div>
           <div className="flex justify-center py-3">
             <span className="flex items-center gap-1.5 text-[10px] text-muted-foreground">

@@ -4,6 +4,8 @@ import { Bike, UserRound, Monitor, Plus, Minus, LocateFixed, Layers, Store } fro
 import { Button } from "@/components/ui/button";
 import { useDemo } from "./demo-state";
 import { hubs, getHub, matchesPolo, polos } from "./network-data";
+import { livePosition, type TrackPoint } from "./tracking-data";
+import { TrackingCard } from "./tracking-card";
 export function OperationMap({
   route = false,
   fence = false,
@@ -14,6 +16,14 @@ export function OperationMap({
   polygons = [],
   orderId = 0,
   optimized = false,
+  live = false,
+  agentIds,
+  track = [],
+  planned = [],
+  replayPosition,
+  hideAgents = false,
+  selectedStop = -1,
+  onStop,
 }: {
   route?: boolean;
   fence?: boolean;
@@ -24,8 +34,25 @@ export function OperationMap({
   polygons?: { x: number; y: number }[][];
   orderId?: number;
   optimized?: boolean;
+  live?: boolean;
+  agentIds?: number[];
+  track?: TrackPoint[];
+  planned?: { x: number; y: number }[];
+  replayPosition?: { x: number; y: number };
+  hideAgents?: boolean;
+  selectedStop?: number;
+  onStop?: (index: number) => void;
 }) {
-  const { agents, tvs, setSelectedAgent, selectedAgent, polo, orders, setSelectedHub } = useDemo();
+  const {
+    agents,
+    tvs,
+    consultLocation,
+    selectedAgent,
+    polo,
+    orders,
+    setSelectedHub,
+    trackingTick,
+  } = useDemo();
   const [layer, setLayer] = useState("Todos");
   const visibleHubs = hubs.filter((h) => polo === "todos" || h.polo === polo);
   const order =
@@ -294,6 +321,8 @@ export function OperationMap({
                 {agents
                   .filter(
                     (a) =>
+                      !hideAgents &&
+                      (!agentIds || agentIds.includes(a.id)) &&
                       matchesPolo(a.hubId, polo) &&
                       (layer === "Todos" ||
                         layer === (a.role === "Motoboy" ? "Motoboys" : "Promotores")),
@@ -304,16 +333,19 @@ export function OperationMap({
                       role="button"
                       aria-label={`Localizar ${a.name}`}
                       tabIndex={0}
-                      className="map-marker"
-                      transform={`translate(${a.x} ${a.y})`}
+                      className={`map-marker ${live ? "live-marker" : ""}`}
+                      transform={`translate(${live ? livePosition(a, trackingTick).x : a.x} ${live ? livePosition(a, trackingTick).y : a.y})`}
                       onClick={(e) => {
                         if (!drawing) {
                           e.stopPropagation();
-                          setSelectedAgent(a.id);
+                          consultLocation(a.id);
                         }
                       }}
                       onKeyDown={(e) => {
-                        if (e.key === "Enter") setSelectedAgent(a.id);
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          consultLocation(a.id);
+                        }
                       }}
                     >
                       <circle
@@ -346,12 +378,83 @@ export function OperationMap({
                       )}
                     </g>
                   ))}
+                {planned.length > 0 && (
+                  <polyline
+                    points={planned.map((p) => `${p.x},${p.y}`).join(" ")}
+                    fill="none"
+                    stroke="var(--info)"
+                    strokeWidth="4"
+                    strokeDasharray="8 6"
+                  />
+                )}
+                {track.length > 0 && (
+                  <polyline
+                    points={track.map((p) => `${p.x},${p.y}`).join(" ")}
+                    fill="none"
+                    stroke="var(--primary)"
+                    strokeWidth="4"
+                    strokeLinejoin="round"
+                  />
+                )}
+                {planned.length > 0 && track[2] && track[3] && (
+                  <path
+                    d={`M${track[1]?.x ?? 0} ${track[1]?.y ?? 0} L${track[2].x} ${track[2].y} L${track[3].x} ${track[3].y}`}
+                    fill="none"
+                    stroke="var(--warning)"
+                    strokeWidth="6"
+                    strokeLinecap="round"
+                  />
+                )}
+                {track.map(
+                  (p, i) =>
+                    p.stopMinutes > 0 && (
+                      <g
+                        key={`stop-${i}`}
+                        role="button"
+                        aria-label={`Parada ${i + 1}: ${p.street}`}
+                        tabIndex={0}
+                        className="map-marker"
+                        transform={`translate(${p.x} ${p.y})`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onStop?.(i);
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") onStop?.(i);
+                        }}
+                      >
+                        <circle
+                          r={selectedStop === i ? 13 : 9}
+                          fill="var(--card)"
+                          stroke="var(--primary)"
+                          strokeWidth="3"
+                        />
+                        <text y="3" textAnchor="middle" fontSize="9" fill="var(--primary)">
+                          {i + 1}
+                        </text>
+                      </g>
+                    ),
+                )}
+                {replayPosition && (
+                  <g
+                    aria-label="Posição do replay"
+                    transform={`translate(${replayPosition.x} ${replayPosition.y})`}
+                  >
+                    <circle r="18" fill="var(--info)" fillOpacity=".18" />
+                    <circle r="10" fill="var(--info)" stroke="var(--card)" strokeWidth="3" />
+                    <Bike x="-6" y="-6" width="12" height="12" color="var(--primary-foreground)" />
+                  </g>
+                )}
               </svg>
             </TransformComponent>
             {!compact && (
               <>
                 <div className="absolute left-4 top-4 rounded-md border bg-card px-3 py-2 text-[10px] shadow-sm">
-                  Mapa esquemático • Sem GPS
+                  {live
+                    ? "Posições simuladas • Ao vivo"
+                    : track.length
+                      ? "Histórico demonstrativo"
+                      : "Mapa esquemático • Sem GPS"}
                 </div>
                 <div className="absolute right-4 top-4">
                   <select
@@ -410,6 +513,7 @@ export function OperationMap({
           </>
         )}
       </TransformWrapper>
+      {live && <TrackingCard />}
     </div>
   );
 }

@@ -350,6 +350,38 @@
 .map-marker:hover {
   filter: brightness(1.08);
 }
+.live-marker {
+  transition: transform 3.8s linear;
+}
+.tracking-floating {
+  position: absolute;
+  left: 16px;
+  top: 58px;
+  width: min(280px, calc(100% - 80px));
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--card);
+  box-shadow: var(--shadow-floating);
+  z-index: 5;
+}
+.tracking-phone-map {
+  width: 100%;
+  height: 155px;
+  background: var(--map);
+  border-radius: 8px;
+}
+.tracking-flow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px;
+}
+@media (max-width: 767px) {
+  .tracking-flow {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+}
 .data-table {
   width: 100%;
   border-collapse: collapse;
@@ -406,9 +438,10 @@
   z-index: 10;
 }
 .phone-content {
-  height: 100%;
+  height: calc(100% - 38px);
+  margin-top: 38px;
   overflow-y: auto;
-  padding: 46px 18px 80px;
+  padding: 8px 18px 80px;
 }
 .phone-nav {
   position: absolute;

@@ -124,6 +124,30 @@ export const initialTVs: TV[] = hubs.map((hub, i) => ({
 }));
 export const initialAlerts = [
   {
+    id: 4,
+    title: "Mariana com bateria em 12%",
+    body: "Mariana Costa • Carregar o celular no hub Centro",
+    time: "Agora",
+    kind: "warning",
+    resolved: false,
+  },
+  {
+    id: 5,
+    title: "Carlos sem sinal GPS há 3 min",
+    body: "Carlos Santos • Última posição conhecida no CIC",
+    time: "Há 3 min",
+    kind: "warning",
+    resolved: false,
+  },
+  {
+    id: 6,
+    title: "Possível GPS falso detectado",
+    body: "Lucas Ferreira • Salto de posição incompatível com o trajeto • Revisão pendente",
+    time: "Há 5 min",
+    kind: "warning",
+    resolved: false,
+  },
+  {
     id: 1,
     title: "Agente fora do perímetro",
     body: "Ana Oliveira • Entorno da base Araucária",
