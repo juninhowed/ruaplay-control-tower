@@ -105,7 +105,7 @@ export function AgentApp() {
                     <Route className="size-7" />
                   </span>
                   <h2 className="text-2xl font-bold">
-                    Rota<span className="text-primary">Mídia</span>
+                    Rua<span className="text-primary">play</span>
                   </h2>
                   <p className="mt-2 text-xs text-muted-foreground">
                     Conectado à sua próxima missão.

@@ -57,18 +57,18 @@ export function AppShell({ children }: { children: ReactNode }) {
     document.documentElement.classList.toggle("dark", dark);
   }, [dark]);
   const current =
-    [...navigation, ...experiences].find((n) => n.to === pathname)?.label ?? "RotaMídia";
+    [...navigation, ...experiences].find((n) => n.to === pathname)?.label ?? "Ruaplay";
   return (
     <div>
       <aside className={`app-sidebar ${collapsed ? "collapsed" : ""}`}>
         <div className="flex h-[76px] shrink-0 items-center gap-2.5 px-5">
-          <Link to="/" aria-label="RotaMídia início" className="brand-mark">
+          <Link to="/" aria-label="Ruaplay início" className="brand-mark">
             <Route className="size-5" />
           </Link>
           {!collapsed && (
             <>
               <span className="text-[21px] font-bold">
-                Rota<span className="text-primary">Mídia</span>
+                Rua<span className="text-primary">play</span>
               </span>
               <span className="ml-auto rounded border px-1 text-[8px] text-muted-foreground">
                 BETA
@@ -240,7 +240,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <main className="page-content">{children}</main>
         <footer className="mx-5 flex flex-wrap items-center justify-between gap-2 border-t py-4 text-[10px] text-muted-foreground md:mx-[30px]">
           <span>
-            © 2026 RotaMídia <span className="mx-2">·</span> Operações conectadas.
+            © 2026 Ruaplay <span className="mx-2">·</span> Operações conectadas.
           </span>
           <span className="flex items-center gap-1.5">
             <span className="status-dot text-success" />
@@ -299,7 +299,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         ) : (
           <p className="text-sm text-muted-foreground">
             Ambiente demonstrativo sem conexão com operações reais. Contato:
-            contato@rotamidia.example
+            contato@ruaplay.example
           </p>
         )}
       </DemoModal>

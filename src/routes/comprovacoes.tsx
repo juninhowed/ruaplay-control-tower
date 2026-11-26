@@ -3,12 +3,12 @@ import { EvidencePage } from "@/components/rotamidia/operations-pages";
 export const Route = createFileRoute("/comprovacoes")({
   head: () => ({
     meta: [
-      { title: "Comprovações | RotaMídia" },
+      { title: "Comprovações | Ruaplay" },
       {
         name: "description",
         content: "Revise evidências de panfletagem com localização e horário.",
       },
-      { property: "og:title", content: "Comprovações | RotaMídia" },
+      { property: "og:title", content: "Comprovações | Ruaplay" },
       {
         property: "og:description",
         content: "Revise evidências de panfletagem com localização e horário.",

@@ -297,9 +297,9 @@ export function SecurityPage() {
                 </thead>
                 <tbody>
                   {[
-                    ["Junior Cirilo", "junior@rotamidia.example", "Admin"],
-                    ["Camila Rocha", "camila@rotamidia.example", "Supervisor de Logística"],
-                    ["Rafael Lima", "rafael@rotamidia.example", "Operador de Mídia"],
+                    ["Junior Cirilo", "junior@ruaplay.example", "Admin"],
+                    ["Camila Rocha", "camila@ruaplay.example", "Supervisor de Logística"],
+                    ["Rafael Lima", "rafael@ruaplay.example", "Operador de Mídia"],
                     ["Fernanda Souza", "fernanda@natura.example", "Anunciante"],
                   ].map((u) => (
                     <tr key={u[0]}>

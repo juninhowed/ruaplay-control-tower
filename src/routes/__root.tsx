@@ -84,12 +84,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "RotaMídia | Operações de campo e mídia" },
+      { title: "Ruaplay | Operações de campo e mídia" },
       {
         name: "description",
         content: "Torre de controle para operações de campo, equipe e mídia.",
       },
-      { property: "og:title", content: "RotaMídia | Operações de campo e mídia" },
+      { property: "og:title", content: "Ruaplay | Operações de campo e mídia" },
       {
         property: "og:description",
         content: "Gestão de agentes, operações de campo e telas em um só lugar.",

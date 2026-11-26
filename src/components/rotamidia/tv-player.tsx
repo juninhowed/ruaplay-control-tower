@@ -41,7 +41,7 @@ export function TVPlayer() {
             <div>
               <div className="mb-5 flex items-center justify-center gap-2 text-2xl font-bold">
                 <Route className="size-7 text-success" />
-                RotaMídia
+                Ruaplay
               </div>
               <h2 className="mb-2 text-xl font-semibold">Conecte esta tela</h2>
               <p className="text-xs opacity-60">Pareamento demonstrativo</p>
@@ -54,7 +54,7 @@ export function TVPlayer() {
             </div>
             <div className="rounded-lg bg-card p-5">
               <QRCodeSVG
-                value="rotamidia-demo:pair:482691"
+                value="ruaplay-demo:pair:482691"
                 size={140}
                 fgColor="var(--foreground)"
                 bgColor="var(--card)"
@@ -76,7 +76,7 @@ export function TVPlayer() {
         )}
       </div>
       <div className="mt-4 flex flex-wrap justify-between gap-2 text-[10px] text-muted-foreground">
-        <span>Formato 16:9 • Player RotaMídia</span>
+        <span>Formato 16:9 • Player Ruaplay</span>
         <span>PIN fictício • Sem conexão com dispositivos reais</span>
       </div>
     </>

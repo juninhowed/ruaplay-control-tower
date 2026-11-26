@@ -3,12 +3,12 @@ import { TVManagement } from "@/components/rotamidia/tv-management";
 export const Route = createFileRoute("/tvs")({
   head: () => ({
     meta: [
-      { title: "Gestão de TVs e Mídia | RotaMídia" },
+      { title: "Gestão de TVs e Mídia | Ruaplay" },
       {
         name: "description",
         content: "Gerencie telas, mídia, playlists e programação de campanhas.",
       },
-      { property: "og:title", content: "Gestão de TVs e Mídia | RotaMídia" },
+      { property: "og:title", content: "Gestão de TVs e Mídia | Ruaplay" },
       {
         property: "og:description",
         content: "Gerencie telas, mídia, playlists e programação de campanhas.",

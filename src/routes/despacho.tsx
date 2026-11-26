@@ -3,9 +3,9 @@ import { DispatchPage } from "@/components/rotamidia/operations-pages";
 export const Route = createFileRoute("/despacho")({
   head: () => ({
     meta: [
-      { title: "Roteirização e Despacho | RotaMídia" },
+      { title: "Roteirização e Despacho | Ruaplay" },
       { name: "description", content: "Planeje rotas e despache pedidos de coleta e entrega." },
-      { property: "og:title", content: "Roteirização e Despacho | RotaMídia" },
+      { property: "og:title", content: "Roteirização e Despacho | Ruaplay" },
       {
         property: "og:description",
         content: "Planeje rotas e despache pedidos de coleta e entrega.",

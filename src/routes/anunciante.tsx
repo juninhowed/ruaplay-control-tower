@@ -3,12 +3,12 @@ import { AdvertiserPage } from "@/components/rotamidia/insights-pages";
 export const Route = createFileRoute("/anunciante")({
   head: () => ({
     meta: [
-      { title: "Portal do Anunciante | RotaMídia" },
+      { title: "Portal do Anunciante | Ruaplay" },
       {
         name: "description",
         content: "Acompanhe campanhas, exibições nas TVs e resultados de panfletagem.",
       },
-      { property: "og:title", content: "Portal do Anunciante | RotaMídia" },
+      { property: "og:title", content: "Portal do Anunciante | Ruaplay" },
       {
         property: "og:description",
         content: "Acompanhe campanhas, exibições nas TVs e resultados de panfletagem.",

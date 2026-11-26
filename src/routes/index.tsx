@@ -3,13 +3,13 @@ import { Overview } from "@/components/rotamidia/overview";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Torre de Controle | RotaMídia" },
+      { title: "Torre de Controle | Ruaplay" },
       {
         name: "description",
         content:
-          "Acompanhe agentes, entregas, panfletagem, TVs e alertas da operação RotaMídia em São Paulo.",
+          "Acompanhe agentes, entregas, panfletagem, TVs e alertas da operação Ruaplay em São Paulo.",
       },
-      { property: "og:title", content: "Torre de Controle | RotaMídia" },
+      { property: "og:title", content: "Torre de Controle | Ruaplay" },
       {
         property: "og:description",
         content: "Uma visão completa das operações de campo e mídia em São Paulo.",

@@ -3,12 +3,12 @@ import { FencesPage } from "@/components/rotamidia/operations-pages";
 export const Route = createFileRoute("/pontos")({
   head: () => ({
     meta: [
-      { title: "Pontos e Cercas Virtuais | RotaMídia" },
+      { title: "Pontos e Cercas Virtuais | Ruaplay" },
       {
         name: "description",
         content: "Monitore promotores e perímetros de atuação nos cruzamentos de São Paulo.",
       },
-      { property: "og:title", content: "Pontos e Cercas Virtuais | RotaMídia" },
+      { property: "og:title", content: "Pontos e Cercas Virtuais | Ruaplay" },
       {
         property: "og:description",
         content: "Monitore promotores e perímetros de atuação nos cruzamentos de São Paulo.",

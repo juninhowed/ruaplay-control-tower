@@ -3,12 +3,12 @@ import { AgentApp } from "@/components/rotamidia/agent-app";
 export const Route = createFileRoute("/agente")({
   head: () => ({
     meta: [
-      { title: "App do Agente | RotaMídia" },
+      { title: "App do Agente | Ruaplay" },
       {
         name: "description",
         content: "Demonstração do aplicativo de campo para promotores e motoboys.",
       },
-      { property: "og:title", content: "App do Agente | RotaMídia" },
+      { property: "og:title", content: "App do Agente | Ruaplay" },
       {
         property: "og:description",
         content: "Demonstração do aplicativo de campo para promotores e motoboys.",

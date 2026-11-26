@@ -3,12 +3,12 @@ import { TeamPage } from "@/components/rotamidia/operations-pages";
 export const Route = createFileRoute("/equipe")({
   head: () => ({
     meta: [
-      { title: "Equipe e Frota | RotaMídia" },
+      { title: "Equipe e Frota | Ruaplay" },
       {
         name: "description",
         content: "Gerencie os agentes, documentos, veículos e turnos da operação.",
       },
-      { property: "og:title", content: "Equipe e Frota | RotaMídia" },
+      { property: "og:title", content: "Equipe e Frota | Ruaplay" },
       {
         property: "og:description",
         content: "Gerencie os agentes, documentos, veículos e turnos da operação.",
