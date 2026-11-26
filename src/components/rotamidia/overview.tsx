@@ -1,0 +1,311 @@
+import { useState } from "react";
+import { Link } from "@tanstack/react-router";
+import {
+  Users,
+  Bike,
+  Files,
+  Monitor,
+  TriangleAlert,
+  ArrowUpRight,
+  ChevronRight,
+  MapPin,
+  RefreshCw,
+  SlidersHorizontal,
+  Clock,
+  CheckCheck,
+  CheckCircle2,
+  Radio,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { useDemo } from "./demo-state";
+import { KPI, PageHeading, Status, DemoModal, PeriodPicker } from "./shared";
+import { OperationMap } from "./operation-map";
+import { toast } from "sonner";
+export function Overview() {
+  const { agents, alerts, setAlerts, selectedAgent, setSelectedAgent, orders, tvs } = useDemo();
+  const [period, setPeriod] = useState("Hoje, 26 nov.");
+  const [agentFilter, setAgentFilter] = useState("Todos");
+  const [filters, setFilters] = useState(false);
+  const [detail, setDetail] = useState<number | null>(null);
+  const activeAlerts = alerts.filter((a) => !a.resolved);
+  const selected = agents.find((a) => a.id === selectedAgent);
+  const alert = alerts.find((a) => a.id === detail);
+  const weekly = period === "Últimos 7 dias";
+  const monthly = period === "Últimos 30 dias";
+  return (
+    <>
+      <PageHeading
+        title="Torre de Controle"
+        description="Uma visão completa da sua operação, em tempo real."
+      >
+        <PeriodPicker value={period} onChange={setPeriod} />
+        <Button
+          variant="outline"
+          size="icon"
+          aria-label="Atualizar operação"
+          title="Atualizar operação"
+          onClick={() => toast.success("Dados demonstrativos atualizados")}
+        >
+          <RefreshCw />
+        </Button>
+        <Button onClick={() => setFilters(true)} className="text-xs">
+          <SlidersHorizontal />
+          Filtrar operação
+        </Button>
+      </PageHeading>
+      <div className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
+        <KPI label="Agentes ativos" value="24" change="+3" icon={<Users className="size-4" />} />
+        <KPI
+          label={weekly ? "Entregas na semana" : monthly ? "Entregas no mês" : "Entregas hoje"}
+          value={weekly ? "391" : monthly ? "1.684" : "148"}
+          change="12,4%"
+          icon={<Bike className="size-4" />}
+        />
+        <KPI
+          label="Panfletos distribuídos"
+          value={weekly ? "20.100" : monthly ? "84.200" : "8.450"}
+          change="18,2%"
+          icon={<Files className="size-4" />}
+        />
+        <KPI
+          label="TVs online"
+          value={`${18 + tvs.filter((t) => t.online).length}`}
+          change="+2"
+          icon={<Monitor className="size-4" />}
+        />
+        <KPI
+          label="Alertas abertos"
+          value={String(activeAlerts.length + 2)}
+          change={`${activeAlerts.length} prioritários`}
+          warning
+          icon={<TriangleAlert className="size-4" />}
+        />
+      </div>
+      <div className="mb-5 grid gap-5 xl:grid-cols-[minmax(0,1fr)_294px]">
+        <section className="panel">
+          <div className="panel-head">
+            <div className="flex items-center gap-2">
+              <MapPin className="size-4 text-primary" />
+              <h2 className="panel-title">Mapa da operação</h2>
+              <span className="ml-1 hidden text-[10px] text-muted-foreground sm:inline">
+                São Paulo, SP
+              </span>
+            </div>
+            <span className="flex items-center gap-1.5 text-[10px] text-success">
+              <Radio className="size-3" />
+              Ao vivo
+            </span>
+          </div>
+          <OperationMap />
+          <div className="flex h-10 items-center justify-between px-4 text-[10px] text-muted-foreground">
+            <span>
+              {selected ? (
+                <span className="text-primary">
+                  {selected.name} • {selected.role} • {selected.status}
+                </span>
+              ) : (
+                "24 agentes em campo · 21 TVs conectadas"
+              )}
+            </span>
+            <span className="hidden sm:inline">Última atualização: agora</span>
+          </div>
+        </section>
+        <section className="panel">
+          <div className="panel-head">
+            <h2 className="panel-title">
+              Agentes em campo{" "}
+              <span className="ml-1 text-[11px] font-normal text-muted-foreground">24</span>
+            </h2>
+            <Button asChild variant="link" className="h-auto p-0 text-[10px]">
+              <Link to="/equipe">
+                Ver todos
+                <ChevronRight className="size-3" />
+              </Link>
+            </Button>
+          </div>
+          <div className="flex gap-1 border-b px-4 py-3">
+            {["Todos", "Motoboys", "Promotores"].map((f) => (
+              <Button
+                key={f}
+                variant="ghost"
+                size="sm"
+                className={`h-7 px-2 text-[10px] ${agentFilter === f ? "tab-active" : ""}`}
+                onClick={() => setAgentFilter(f)}
+              >
+                {f}
+              </Button>
+            ))}
+          </div>
+          <div>
+            {agents
+              .filter(
+                (a) =>
+                  agentFilter === "Todos" ||
+                  (agentFilter === "Motoboys" ? a.role === "Motoboy" : a.role === "Promotor"),
+              )
+              .map((a) => (
+                <Button
+                  key={a.id}
+                  variant="ghost"
+                  className={`flex h-auto w-full justify-start gap-3 rounded-none border-b px-4 py-3.5 ${selectedAgent === a.id ? "bg-accent" : ""}`}
+                  onClick={() => setSelectedAgent(a.id)}
+                >
+                  <img src={a.photo} alt={a.name} className="avatar" />
+                  <div className="min-w-0 flex-1 text-left">
+                    <div className="text-[11px] font-semibold">{a.name}</div>
+                    <div className="mt-1 text-[10px] font-normal text-muted-foreground">
+                      {a.role}
+                    </div>
+                  </div>
+                  <Status value={a.status} />
+                </Button>
+              ))}
+          </div>
+          <div className="flex justify-center py-3">
+            <span className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
+              <Clock className="size-3" />
+              Sincronizado há 10 segundos
+            </span>
+          </div>
+        </section>
+      </div>
+      <div className="grid gap-5 lg:grid-cols-[1.15fr_1fr]">
+        <section className="panel">
+          <div className="panel-head">
+            <div className="flex items-center gap-2">
+              <TriangleAlert className="size-4 text-warning" />
+              <h2 className="panel-title">Alertas da operação</h2>
+              <span className="status status-pause">{activeAlerts.length} novos</span>
+            </div>
+            <Button
+              variant="ghost"
+              className="h-auto p-0 text-[10px] text-muted-foreground"
+              onClick={() => {
+                setAlerts(alerts.map((a) => ({ ...a, resolved: true })));
+                toast.success("Alertas marcados como tratados");
+              }}
+            >
+              <CheckCheck className="size-3" />
+              Marcar como lidos
+            </Button>
+          </div>
+          {activeAlerts.length ? (
+            activeAlerts.map((a) => (
+              <div key={a.id} className="flex items-center gap-3 border-b px-5 py-4 last:border-0">
+                <div
+                  className={`grid size-8 shrink-0 place-items-center rounded-md ${a.kind === "media" ? "bg-media-soft text-media" : "bg-warning-soft text-warning"}`}
+                >
+                  {a.kind === "media" ? (
+                    <Monitor className="size-4" />
+                  ) : (
+                    <TriangleAlert className="size-4" />
+                  )}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="text-[11px] font-semibold">{a.title}</p>
+                  <p className="mt-1 text-[10px] text-muted-foreground">{a.body}</p>
+                </div>
+                <div className="text-right">
+                  <p className="mb-1 text-[9px] text-muted-foreground">{a.time}</p>
+                  <Button
+                    variant="link"
+                    className="h-auto p-0 text-[10px]"
+                    onClick={() => setDetail(a.id)}
+                  >
+                    Ver detalhes
+                    <ChevronRight className="size-3" />
+                  </Button>
+                </div>
+              </div>
+            ))
+          ) : (
+            <p className="empty-note">Todos os alertas foram tratados.</p>
+          )}
+        </section>
+        <section className="panel">
+          <div className="panel-head">
+            <h2 className="panel-title">Últimas atividades</h2>
+            <span className="text-[10px] text-muted-foreground">Hoje</span>
+          </div>
+          {[
+            {
+              title: "Entrega concluída",
+              name: "João Silva",
+              text: "Pedido #1041 · Rua Augusta, 1.200",
+              time: "14:32",
+              icon: CheckCircle2,
+              color: "text-success bg-success-soft",
+            },
+            {
+              title: "Comprovação recebida",
+              name: "Ana Oliveira",
+              text: "Paulista × Consolação · 250 panfletos",
+              time: "14:28",
+              icon: Files,
+              color: "text-info bg-info-soft",
+            },
+            {
+              title: "Playlist atualizada",
+              name: "Junior Cirilo",
+              text: "Campanha Verão · 8 telas",
+              time: "14:20",
+              icon: Monitor,
+              color: "text-media bg-media-soft",
+            },
+          ].map((a, i) => (
+            <div key={i} className="flex items-start gap-3 border-b px-5 py-4 last:border-0">
+              <div className={`grid size-8 shrink-0 place-items-center rounded-full ${a.color}`}>
+                <a.icon className="size-4" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="text-[11px] font-medium">
+                  {a.title} <span className="font-normal text-muted-foreground">por {a.name}</span>
+                </p>
+                <p className="mt-1 text-[10px] text-muted-foreground">{a.text}</p>
+              </div>
+              <span className="text-[10px] text-muted-foreground">{a.time}</span>
+            </div>
+          ))}
+        </section>
+      </div>
+      <DemoModal title="Filtrar operação" open={filters} onClose={() => setFilters(false)}>
+        <label>
+          Tipo de agente
+          <select value={agentFilter} onChange={(e) => setAgentFilter(e.target.value)}>
+            {["Todos", "Motoboys", "Promotores"].map((f) => (
+              <option key={f}>{f}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Período
+          <select value={period} onChange={(e) => setPeriod(e.target.value)}>
+            {["Hoje, 26 nov.", "Últimos 7 dias", "Últimos 30 dias"].map((f) => (
+              <option key={f}>{f}</option>
+            ))}
+          </select>
+        </label>
+        <Button onClick={() => setFilters(false)}>Aplicar filtros</Button>
+      </DemoModal>
+      <DemoModal
+        title={alert?.title ?? "Alerta"}
+        open={detail !== null}
+        onClose={() => setDetail(null)}
+      >
+        <p className="text-sm">{alert?.body}</p>
+        <p className="text-xs text-muted-foreground">
+          Ocorrência demonstrativa registrada em 26/11/2026 às 14:30.
+        </p>
+        <Button
+          onClick={() => {
+            setAlerts(alerts.map((a) => (a.id === detail ? { ...a, resolved: true } : a)));
+            setDetail(null);
+            toast.success("Alerta tratado");
+          }}
+        >
+          Marcar como tratado
+        </Button>
+      </DemoModal>
+    </>
+  );
+}

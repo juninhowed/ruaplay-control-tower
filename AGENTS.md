@@ -1,4 +1,5 @@
 <!-- LOVABLE:BEGIN -->
+
 > [!IMPORTANT]
 > This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
 > published git history — force pushing, or rebasing/amending/squashing commits
@@ -27,4 +28,12 @@ use the editor.
   `LOVABLE_API_KEY`. When Lovable does not provide one, users can bring their
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
+
 <!-- LOVABLE:END -->
+
+## Application architecture
+
+- Keep each content view in its own TanStack file route and use a shared root shell; navigation must remain typed and directly addressable.
+- Keep operational demo data in a shared React context and transient feature state locally; this prototype intentionally has no backend or browser persistence.
+- Define all visual colors, map styling and device layouts in the global semantic design system; both themes must use the same roles.
+- Use react-zoom-pan-pinch for illustrative maps and local mock transitions for device capabilities; no map API, location tracking or device permissions are needed.

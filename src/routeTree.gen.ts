@@ -10,33 +10,167 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AgenteRouteImport } from './routes/agente'
+import { Route as AnuncianteRouteImport } from './routes/anunciante'
+import { Route as ComprovacoesRouteImport } from './routes/comprovacoes'
+import { Route as DespachoRouteImport } from './routes/despacho'
+import { Route as EquipeRouteImport } from './routes/equipe'
+import { Route as PlayerRouteImport } from './routes/player'
+import { Route as PontosRouteImport } from './routes/pontos'
+import { Route as RelatoriosRouteImport } from './routes/relatorios'
+import { Route as SegurancaRouteImport } from './routes/seguranca'
+import { Route as TvsRouteImport } from './routes/tvs'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AgenteRoute = AgenteRouteImport.update({
+  id: '/agente',
+  path: '/agente',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AnuncianteRoute = AnuncianteRouteImport.update({
+  id: '/anunciante',
+  path: '/anunciante',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ComprovacoesRoute = ComprovacoesRouteImport.update({
+  id: '/comprovacoes',
+  path: '/comprovacoes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DespachoRoute = DespachoRouteImport.update({
+  id: '/despacho',
+  path: '/despacho',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EquipeRoute = EquipeRouteImport.update({
+  id: '/equipe',
+  path: '/equipe',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlayerRoute = PlayerRouteImport.update({
+  id: '/player',
+  path: '/player',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PontosRoute = PontosRouteImport.update({
+  id: '/pontos',
+  path: '/pontos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RelatoriosRoute = RelatoriosRouteImport.update({
+  id: '/relatorios',
+  path: '/relatorios',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SegurancaRoute = SegurancaRouteImport.update({
+  id: '/seguranca',
+  path: '/seguranca',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TvsRoute = TvsRouteImport.update({
+  id: '/tvs',
+  path: '/tvs',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/agente': typeof AgenteRoute
+  '/anunciante': typeof AnuncianteRoute
+  '/comprovacoes': typeof ComprovacoesRoute
+  '/despacho': typeof DespachoRoute
+  '/equipe': typeof EquipeRoute
+  '/player': typeof PlayerRoute
+  '/pontos': typeof PontosRoute
+  '/relatorios': typeof RelatoriosRoute
+  '/seguranca': typeof SegurancaRoute
+  '/tvs': typeof TvsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/agente': typeof AgenteRoute
+  '/anunciante': typeof AnuncianteRoute
+  '/comprovacoes': typeof ComprovacoesRoute
+  '/despacho': typeof DespachoRoute
+  '/equipe': typeof EquipeRoute
+  '/player': typeof PlayerRoute
+  '/pontos': typeof PontosRoute
+  '/relatorios': typeof RelatoriosRoute
+  '/seguranca': typeof SegurancaRoute
+  '/tvs': typeof TvsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/agente': typeof AgenteRoute
+  '/anunciante': typeof AnuncianteRoute
+  '/comprovacoes': typeof ComprovacoesRoute
+  '/despacho': typeof DespachoRoute
+  '/equipe': typeof EquipeRoute
+  '/player': typeof PlayerRoute
+  '/pontos': typeof PontosRoute
+  '/relatorios': typeof RelatoriosRoute
+  '/seguranca': typeof SegurancaRoute
+  '/tvs': typeof TvsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/agente'
+    | '/anunciante'
+    | '/comprovacoes'
+    | '/despacho'
+    | '/equipe'
+    | '/player'
+    | '/pontos'
+    | '/relatorios'
+    | '/seguranca'
+    | '/tvs'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/agente'
+    | '/anunciante'
+    | '/comprovacoes'
+    | '/despacho'
+    | '/equipe'
+    | '/player'
+    | '/pontos'
+    | '/relatorios'
+    | '/seguranca'
+    | '/tvs'
+  id:
+    | '__root__'
+    | '/'
+    | '/agente'
+    | '/anunciante'
+    | '/comprovacoes'
+    | '/despacho'
+    | '/equipe'
+    | '/player'
+    | '/pontos'
+    | '/relatorios'
+    | '/seguranca'
+    | '/tvs'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AgenteRoute: typeof AgenteRoute
+  AnuncianteRoute: typeof AnuncianteRoute
+  ComprovacoesRoute: typeof ComprovacoesRoute
+  DespachoRoute: typeof DespachoRoute
+  EquipeRoute: typeof EquipeRoute
+  PlayerRoute: typeof PlayerRoute
+  PontosRoute: typeof PontosRoute
+  RelatoriosRoute: typeof RelatoriosRoute
+  SegurancaRoute: typeof SegurancaRoute
+  TvsRoute: typeof TvsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +182,91 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/agente': {
+      id: '/agente'
+      path: '/agente'
+      fullPath: '/agente'
+      preLoaderRoute: typeof AgenteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/anunciante': {
+      id: '/anunciante'
+      path: '/anunciante'
+      fullPath: '/anunciante'
+      preLoaderRoute: typeof AnuncianteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/comprovacoes': {
+      id: '/comprovacoes'
+      path: '/comprovacoes'
+      fullPath: '/comprovacoes'
+      preLoaderRoute: typeof ComprovacoesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/despacho': {
+      id: '/despacho'
+      path: '/despacho'
+      fullPath: '/despacho'
+      preLoaderRoute: typeof DespachoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/equipe': {
+      id: '/equipe'
+      path: '/equipe'
+      fullPath: '/equipe'
+      preLoaderRoute: typeof EquipeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/player': {
+      id: '/player'
+      path: '/player'
+      fullPath: '/player'
+      preLoaderRoute: typeof PlayerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pontos': {
+      id: '/pontos'
+      path: '/pontos'
+      fullPath: '/pontos'
+      preLoaderRoute: typeof PontosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/relatorios': {
+      id: '/relatorios'
+      path: '/relatorios'
+      fullPath: '/relatorios'
+      preLoaderRoute: typeof RelatoriosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/seguranca': {
+      id: '/seguranca'
+      path: '/seguranca'
+      fullPath: '/seguranca'
+      preLoaderRoute: typeof SegurancaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tvs': {
+      id: '/tvs'
+      path: '/tvs'
+      fullPath: '/tvs'
+      preLoaderRoute: typeof TvsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AgenteRoute: AgenteRoute,
+  AnuncianteRoute: AnuncianteRoute,
+  ComprovacoesRoute: ComprovacoesRoute,
+  DespachoRoute: DespachoRoute,
+  EquipeRoute: EquipeRoute,
+  PlayerRoute: PlayerRoute,
+  PontosRoute: PontosRoute,
+  RelatoriosRoute: RelatoriosRoute,
+  SegurancaRoute: SegurancaRoute,
+  TvsRoute: TvsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
