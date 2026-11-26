@@ -1,5 +1,7 @@
 # Ruaplay
 
+- [x] Cadastrar novos polos e unidades na sessão e integrá-los aos filtros, mapa, despacho e TVs.
+
 - [x] Redesenhar Relatórios e BI: seis abas, filtros globais e seleção cruzada.
 - [x] Completar análise operacional e resumos de campanhas, estoque, equipe, TVs e financeiro.
 - [x] Verificar comparação, filtros, estados vazios, temas e telas de computador/celular.

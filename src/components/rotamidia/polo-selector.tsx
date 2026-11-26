@@ -1,7 +1,7 @@
-import { polos } from "./network-data";
 import { useDemo } from "./demo-state";
+
 export function PoloSelector() {
-  const { polo, setPolo, setSelectedHub } = useDemo();
+  const { polo, setPolo, setSelectedHub, networkHubs, networkPolos } = useDemo();
   return (
     <select
       aria-label="Filtrar polo operacional"
@@ -12,8 +12,8 @@ export function PoloSelector() {
         setSelectedHub(null);
       }}
     >
-      <option value="todos">Todos os polos • 12 unidades</option>
-      {polos.map((p) => (
+      <option value="todos">Todos os polos • {networkHubs.length} unidades</option>
+      {networkPolos.map((p) => (
         <option key={p.id} value={p.id}>
           {p.label}
         </option>

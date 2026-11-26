@@ -54,13 +54,16 @@ export function OperationMap({
     orders,
     setSelectedHub,
     trackingTick,
+    networkHubs: hubs,
+    networkPolos: polos,
   } = useDemo();
   const [layer, setLayer] = useState("Todos");
   const visibleHubs = hubs.filter((h) => polo === "todos" || h.polo === polo);
   const order =
-    orders.find((o) => o.id === orderId) ?? orders.find((o) => matchesPolo(o.originHub, polo));
-  const from = getHub(order?.originHub);
-  const to = getHub(order?.destinationHub);
+    orders.find((o) => o.id === orderId) ??
+    orders.find((o) => matchesPolo(o.originHub, polo, hubs));
+  const from = getHub(order?.originHub, hubs);
+  const to = getHub(order?.destinationHub, hubs);
   return (
     <div className="map-surface">
       <TransformWrapper
@@ -325,7 +328,7 @@ export function OperationMap({
                     (a) =>
                       !hideAgents &&
                       (!agentIds || agentIds.includes(a.id)) &&
-                      matchesPolo(a.hubId, polo) &&
+                      matchesPolo(a.hubId, polo, hubs) &&
                       (layer === "Todos" ||
                         layer === (a.role === "Motoboy" ? "Motoboys" : "Promotores")),
                   )

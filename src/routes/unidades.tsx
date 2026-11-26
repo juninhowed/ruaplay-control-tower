@@ -6,13 +6,12 @@ export const Route = createFileRoute("/unidades")({
       { title: "Unidades e Polos | Ruaplay" },
       {
         name: "description",
-        content:
-          "Os 12 hubs do Mercadão dos Celulares em Araucária, Curitiba e Fazenda Rio Grande.",
+        content: "Cadastre unidades e polos do Mercadão dos Celulares em Curitiba e região.",
       },
       { property: "og:title", content: "Unidades e Polos | Ruaplay" },
       {
         property: "og:description",
-        content: "Bases de motorádio, panfletagem e mídia divididas em três polos logísticos.",
+        content: "Cadastre e gerencie bases de motorádio, panfletagem e mídia por polo logístico.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

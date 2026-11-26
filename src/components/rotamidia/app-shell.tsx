@@ -339,8 +339,8 @@ export function AppShell({ children }: { children: ReactNode }) {
           </>
         ) : modal === "Rede Mercadão" ? (
           <p>
-            Mercadão dos Celulares • 12 unidades • 3 polos logísticos. Araucária, Curitiba e Fazenda
-            Rio Grande.
+            Mercadão dos Celulares • Rede de unidades e polos logísticos em Araucária, Curitiba e
+            Fazenda Rio Grande. Novos cadastros são válidos nesta sessão.
           </p>
         ) : (
           <p className="text-sm text-muted-foreground">

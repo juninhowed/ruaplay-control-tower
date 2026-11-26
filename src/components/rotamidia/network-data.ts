@@ -1,4 +1,11 @@
-export const polos = [
+export type Polo = {
+  id: string;
+  name: string;
+  label: string;
+  description: string;
+  color: string;
+};
+export const polos: Polo[] = [
   {
     id: "araucaria",
     name: "Araucária",
@@ -20,8 +27,8 @@ export const polos = [
     description: "Centro, comércio de rua e shopping",
     color: "media",
   },
-] as const;
-export type PoloId = (typeof polos)[number]["id"];
+];
+export type PoloId = string;
 export type Hub = {
   id: string;
   name: string;
@@ -206,14 +213,72 @@ export const hubs: Hub[] = [
     operation: "Loja e TV internas; panfletagem externa nos acessos do Portão / Av. Kennedy.",
   },
 ];
-export function getHub(id: string | undefined) {
-  return hubs.find((h) => h.id === id);
+function networkId(name: string, existingIds: string[]) {
+  const base =
+    name
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLocaleLowerCase("pt-BR")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "") || "item";
+  let id = base;
+  let suffix = 2;
+  while (existingIds.includes(id)) id = `${base}-${suffix++}`;
+  return id;
 }
-export function matchesPolo(hubId: string | undefined, polo: string) {
-  return polo === "todos" || getHub(hubId)?.polo === polo;
+export function createPolo(input: { name: string; description: string }, existing: Polo[]): Polo {
+  const name = input.name.trim();
+  return {
+    id: networkId(
+      name,
+      existing.map((polo) => polo.id),
+    ),
+    name,
+    label: `Polo ${existing.length + 1} • ${name}`,
+    description: input.description.trim() || "Novo polo operacional",
+    color: "media",
+  };
 }
-export function formatHubAddress(id: string) {
-  const h = getHub(id);
+export function createHub(
+  input: {
+    name: string;
+    address: string;
+    city: string;
+    neighborhood: string;
+    polo: string;
+    closing: string;
+  },
+  existing: Hub[],
+): Hub {
+  const siblings = existing.filter((hub) => hub.polo === input.polo);
+  const anchor = siblings[0] ?? existing[0];
+  const offset = siblings.length;
+  return {
+    id: networkId(
+      input.name.trim(),
+      existing.map((hub) => hub.id),
+    ),
+    name: input.name.trim(),
+    address: input.address.trim(),
+    city: input.city.trim(),
+    neighborhood: input.neighborhood.trim(),
+    polo: input.polo,
+    closing: input.closing,
+    rating: "Novo",
+    x: Math.min(735, Math.max(65, (anchor?.x ?? 400) + 28 + (offset % 3) * 18)),
+    y: Math.min(385, Math.max(45, (anchor?.y ?? 210) + 24 + (offset % 2) * 22)),
+    media: "TV e mídia disponíveis para configuração nesta sessão.",
+    operation: "Nova base de apoio para despacho, reposição e operação de campo.",
+  };
+}
+export function getHub(id: string | undefined, source: Hub[] = hubs) {
+  return source.find((h) => h.id === id);
+}
+export function matchesPolo(hubId: string | undefined, polo: string, source: Hub[] = hubs) {
+  return polo === "todos" || getHub(hubId, source)?.polo === polo;
+}
+export function formatHubAddress(id: string, source: Hub[] = hubs) {
+  const h = getHub(id, source);
   return h ? `${h.address} – ${h.neighborhood}, ${h.city} - PR` : "";
 }
 export type NetworkOrder = {
@@ -237,13 +302,14 @@ export function createNetworkOrder(
   eta: string,
   status = "Aguardando",
   agent = "Não atribuído",
+  source: Hub[] = hubs,
 ): NetworkOrder {
   return {
     id,
     originHub,
     destinationHub,
-    origin: formatHubAddress(originHub),
-    destination: formatHubAddress(destinationHub),
+    origin: formatHubAddress(originHub, source),
+    destination: formatHubAddress(destinationHub, source),
     distance,
     eta,
     status,
@@ -253,8 +319,8 @@ export function createNetworkOrder(
 }
 export function findNearestAvailableAgent<
   T extends { role: string; status: string; x: number; y: number },
->(agents: T[], hubId: string) {
-  const hub = getHub(hubId);
+>(agents: T[], hubId: string, source: Hub[] = hubs) {
+  const hub = getHub(hubId, source);
   if (!hub) return undefined;
   return agents
     .filter((a) => a.role === "Motoboy" && a.status === "Online")

@@ -46,6 +46,8 @@ export function Overview() {
     requests,
     materials,
     stockRows,
+    networkHubs: hubs,
+    networkPolos: polos,
   } = useDemo();
   const [period, setPeriod] = useState("Hoje, 26 nov.");
   const [agentFilter, setAgentFilter] = useState("Todos");
@@ -53,7 +55,7 @@ export function Overview() {
   const [agentQuery, setAgentQuery] = useState("");
   const [filters, setFilters] = useState(false);
   const [detail, setDetail] = useState<number | null>(null);
-  const regionalAgents = agents.filter((a) => matchesPolo(a.hubId, polo));
+  const regionalAgents = agents.filter((a) => matchesPolo(a.hubId, polo, hubs));
   const filteredAgents = regionalAgents.filter(
     (a) =>
       (agentFilter === "Todos" ||
@@ -61,7 +63,7 @@ export function Overview() {
       (statusFilter === "Todos" || a.status === statusFilter) &&
       a.name.toLocaleLowerCase("pt-BR").includes(agentQuery.toLocaleLowerCase("pt-BR")),
   );
-  const regionalTVs = tvs.filter((t) => matchesPolo(t.hubId, polo));
+  const regionalTVs = tvs.filter((t) => matchesPolo(t.hubId, polo, hubs));
   const regionalHubs = hubs.filter((h) => polo === "todos" || h.polo === polo);
   const activeAlerts = alerts.filter((a) => !a.resolved);
   const selected = agents.find((a) => a.id === selectedAgent);
@@ -94,7 +96,7 @@ export function Overview() {
         <PoloSelector />
         <Button asChild variant="link" className="p-0 text-xs">
           <Link to="/unidades">
-            {regionalHubs.length} unidades • 3 polos
+            {regionalHubs.length} unidades • {polos.length} polos
             <ChevronRight />
           </Link>
         </Button>
@@ -423,15 +425,16 @@ export function Overview() {
         </Button>
       </DemoModal>
       <DemoModal
-        title={getHub(selectedHub ?? undefined)?.name ?? "Hub"}
+        title={getHub(selectedHub ?? undefined, hubs)?.name ?? "Hub"}
         open={!!selectedHub}
         onClose={() => setSelectedHub(null)}
       >
         <p className="text-xs">
-          {getHub(selectedHub ?? undefined)?.address} • {getHub(selectedHub ?? undefined)?.city}
+          {getHub(selectedHub ?? undefined, hubs)?.address} •{" "}
+          {getHub(selectedHub ?? undefined, hubs)?.city}
         </p>
         <p className="text-xs text-muted-foreground">
-          {getHub(selectedHub ?? undefined)?.operation}
+          {getHub(selectedHub ?? undefined, hubs)?.operation}
         </p>
         <Button asChild variant="outline">
           <Link to="/unidades" onClick={() => setSelectedHub(null)}>

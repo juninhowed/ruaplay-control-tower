@@ -9,11 +9,14 @@ import {
   type Agent,
   type TV,
 } from "./demo-data";
+import { hubs, polos, createHub, createPolo, type Hub, type Polo } from "./network-data";
 function useDemoValue() {
   const [agents, setAgents] = useState<Agent[]>(initialAgents);
   const [tvs, setTVs] = useState<TV[]>(initialTVs);
   const [alerts, setAlerts] = useState(initialAlerts);
   const [orders, setOrders] = useState(initialOrders);
+  const [networkHubs, setNetworkHubs] = useState<Hub[]>(hubs);
+  const [networkPolos, setNetworkPolos] = useState<Polo[]>(polos);
   const [polo, setPolo] = useState("todos");
   const [selectedHub, setSelectedHub] = useState<string | null>(null);
   const [selectedAgent, setSelectedAgent] = useState<number | null>(null);
@@ -39,9 +42,47 @@ function useDemoValue() {
         ].slice(0, 30),
       );
   }
+  function addNetworkPolo(input: { name: string; description: string }) {
+    const created = createPolo(input, networkPolos);
+    setNetworkPolos((current) => [...current, created]);
+    setPolo(created.id);
+    return created;
+  }
+  function addNetworkHub(input: {
+    name: string;
+    address: string;
+    city: string;
+    neighborhood: string;
+    polo: string;
+    closing: string;
+  }) {
+    const created = createHub(input, networkHubs);
+    setNetworkHubs((current) => [...current, created]);
+    setTVs((current) => [
+      ...current,
+      {
+        id: Date.now(),
+        hubId: created.id,
+        name: `TV ${created.name}`,
+        location: `${created.address} • ${created.city}`,
+        group: networkPolos.find((item) => item.id === created.polo)?.name ?? created.polo,
+        online: false,
+        signal: "Nunca conectada",
+        content: "Sem conteúdo atribuído",
+        temp: 0,
+        memory: 0,
+      },
+    ]);
+    setPolo(created.polo);
+    return created;
+  }
   const fieldOps = useFieldOps({ agents, setAgents, orders, setOrders });
   return {
     ...fieldOps,
+    networkHubs,
+    networkPolos,
+    addNetworkPolo,
+    addNetworkHub,
     trackingTick,
     trackingSettings,
     setTrackingSettings,

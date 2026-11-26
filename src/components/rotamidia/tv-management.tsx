@@ -36,7 +36,7 @@ type Playlist = {
   items: string;
 };
 export function TVManagement() {
-  const { tvs, setTVs, polo } = useDemo();
+  const { tvs, setTVs, polo, networkHubs: hubs, networkPolos: polos } = useDemo();
   const [tab, setTab] = useState("Telas");
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("Todas");
@@ -44,7 +44,7 @@ export function TVManagement() {
   const [pin, setPin] = useState("");
   const [error, setError] = useState("");
   const [pairHub, setPairHub] = useState("araucaria");
-  const regionalTVs = tvs.filter((t) => matchesPolo(t.hubId, polo));
+  const regionalTVs = tvs.filter((t) => matchesPolo(t.hubId, polo, hubs));
   const [tvName, setTvName] = useState("");
   const [selected, setSelected] = useState<TV | null>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -101,10 +101,10 @@ export function TVManagement() {
       ...tvs,
       {
         id: Date.now(),
-        name: tvName.trim() || `TV ${getHub(pairHub)?.name ?? "Mercadão"} • Nova`,
+        name: tvName.trim() || `TV ${getHub(pairHub, hubs)?.name ?? "Mercadão"} • Nova`,
         hubId: pairHub,
-        location: `${getHub(pairHub)?.address} • ${getHub(pairHub)?.city}`,
-        group: polos.find((p) => p.id === getHub(pairHub)?.polo)?.name ?? "Araucária",
+        location: `${getHub(pairHub, hubs)?.address} • ${getHub(pairHub, hubs)?.city}`,
+        group: polos.find((p) => p.id === getHub(pairHub, hubs)?.polo)?.name ?? "Araucária",
         online: true,
         signal: "Agora",
         content: "Ofertas Araucária • Mercadão",
@@ -138,7 +138,7 @@ export function TVManagement() {
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <PoloSelector />
         <span className="text-[10px] text-muted-foreground">
-          12 lojas • Conteúdo regional por polo
+          {hubs.length} lojas • Conteúdo regional por polo
         </span>
       </div>
       <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -495,7 +495,7 @@ export function TVManagement() {
               <p>
                 Fechamento da loja
                 <br />
-                <strong>{getHub(selected.hubId)?.closing ?? "Não informado"}</strong>
+                <strong>{getHub(selected.hubId, hubs)?.closing ?? "Não informado"}</strong>
               </p>
               <p>
                 Temperatura

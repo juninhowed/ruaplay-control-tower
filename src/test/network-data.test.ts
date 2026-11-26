@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
   hubs,
+  polos,
   getHub,
   createNetworkOrder,
+  createPolo,
+  createHub,
   matchesPolo,
   findNearestAvailableAgent,
 } from "@/components/rotamidia/network-data";
@@ -77,5 +80,42 @@ describe("Rede Mercadão dos Celulares", () => {
         "araucaria",
       ),
     ).toBeUndefined();
+  });
+  it("creates a new polo with a unique readable ID", () => {
+    const polo = createPolo({ name: "Norte / Boa Vista", description: "Corredor norte" }, polos);
+    expect(polo.id).toBe("norte-boa-vista");
+    expect(polo.label).toBe("Polo 4 • Norte / Boa Vista");
+    expect(createPolo({ name: "Norte / Boa Vista", description: "" }, [...polos, polo]).id).toBe(
+      "norte-boa-vista-2",
+    );
+  });
+  it("creates a unit in the selected polo and uses its address in dispatch orders", () => {
+    const unit = createHub(
+      {
+        name: "Boa Vista",
+        address: "R. Nicola Pellanda, 100",
+        city: "Curitiba",
+        neighborhood: "Boa Vista",
+        polo: "centro",
+        closing: "21:00",
+      },
+      hubs,
+    );
+    const network = [...hubs, unit];
+    const order = createNetworkOrder(
+      1047,
+      "centro",
+      unit.id,
+      "Reposição de material",
+      "A estimar",
+      "A estimar",
+      "Aguardando",
+      "Não atribuído",
+      network,
+    );
+    expect(unit.polo).toBe("centro");
+    expect(order.destination).toBe("R. Nicola Pellanda, 100 – Boa Vista, Curitiba - PR");
+    expect(matchesPolo(unit.id, "centro", network)).toBe(true);
+    expect(matchesPolo(unit.id, "sul", network)).toBe(false);
   });
 });

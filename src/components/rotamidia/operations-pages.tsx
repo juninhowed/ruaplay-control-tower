@@ -271,7 +271,16 @@ export function TeamPage() {
   );
 }
 export function DispatchPage() {
-  const { orders, setOrders, agents, setAgents, polo, selectedHub, setSelectedHub } = useDemo();
+  const {
+    orders,
+    setOrders,
+    agents,
+    setAgents,
+    polo,
+    selectedHub,
+    setSelectedHub,
+    networkHubs: hubs,
+  } = useDemo();
   const [optimized, setOptimized] = useState(false);
   const [selected, setSelected] = useState<number | null>(null);
   const [open, setOpen] = useState(false);
@@ -279,12 +288,12 @@ export function DispatchPage() {
   const [destination, setDestination] = useState("capela");
   const [purpose, setPurpose] = useState("Reposição de panfletos");
   const filtered = orders.filter(
-    (o) => matchesPolo(o.originHub, polo) || matchesPolo(o.destinationHub, polo),
+    (o) => matchesPolo(o.originHub, polo, hubs) || matchesPolo(o.destinationHub, polo, hubs),
   );
   const current = filtered.find((o) => o.id === selected) ?? filtered[0];
   function dispatch() {
     if (!current || current.status !== "Aguardando") return;
-    const agent = findNearestAvailableAgent(agents, current.originHub);
+    const agent = findNearestAvailableAgent(agents, current.originHub, hubs);
     if (!agent) {
       toast.error("Nenhum motoboy online disponível para este despacho demonstrativo.");
       return;
@@ -329,7 +338,7 @@ export function DispatchPage() {
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <PoloSelector />
         <span className="text-[11px] text-muted-foreground">
-          12 hubs • 3 polos • Distâncias e tempos ilustrativos
+          {hubs.length} hubs • Distâncias e tempos ilustrativos
         </span>
       </div>
       <div className="grid gap-5 lg:grid-cols-[350px_minmax(0,1fr)]">
@@ -351,13 +360,13 @@ export function DispatchPage() {
                 <div className="space-y-3 border-l-2 border-dashed pl-3 text-xs">
                   <p>
                     <span className="mb-1 block text-[9px] text-muted-foreground">
-                      COLETA • {getHub(o.originHub)?.name}
+                      COLETA • {getHub(o.originHub, hubs)?.name}
                     </span>
                     {o.origin}
                   </p>
                   <p>
                     <span className="mb-1 block text-[9px] text-muted-foreground">
-                      ENTREGA • {getHub(o.destinationHub)?.name}
+                      ENTREGA • {getHub(o.destinationHub, hubs)?.name}
                     </span>
                     {o.destination}
                   </p>
@@ -396,7 +405,8 @@ export function DispatchPage() {
             <OperationMap route orderId={current?.id ?? 0} optimized={optimized} />
             <div className="flex flex-wrap items-center justify-between gap-2 p-4 text-xs">
               <span>
-                {getHub(current?.originHub)?.name} → {getHub(current?.destinationHub)?.name}
+                {getHub(current?.originHub, hubs)?.name} →{" "}
+                {getHub(current?.destinationHub, hubs)?.name}
               </span>
               <span className="text-muted-foreground">
                 {current?.distance} • {current?.eta} • Estimativa fictícia
@@ -406,7 +416,7 @@ export function DispatchPage() {
           <div className="mt-5 border-y py-5">
             <h3 className="mb-3 text-sm font-semibold">Pontos de apoio da rota</h3>
             {[current?.originHub, current?.destinationHub].map((id, i) => {
-              const h = getHub(id);
+              const h = getHub(id, hubs);
               return h ? (
                 <Button
                   key={i}
@@ -468,7 +478,17 @@ export function DispatchPage() {
             const id = Math.max(...orders.map((o) => o.id)) + 1;
             setOrders([
               ...orders,
-              createNetworkOrder(id, origin, destination, purpose, "A estimar", "A estimar"),
+              createNetworkOrder(
+                id,
+                origin,
+                destination,
+                purpose,
+                "A estimar",
+                "A estimar",
+                "Aguardando",
+                "Não atribuído",
+                hubs,
+              ),
             ]);
             setOpen(false);
             setSelected(id);
@@ -479,13 +499,13 @@ export function DispatchPage() {
         </Button>
       </DemoModal>
       <DemoModal
-        title={getHub(selectedHub ?? undefined)?.name ?? "Ponto de apoio"}
+        title={getHub(selectedHub ?? undefined, hubs)?.name ?? "Ponto de apoio"}
         open={!!selectedHub}
         onClose={() => setSelectedHub(null)}
       >
-        <p className="text-xs">{getHub(selectedHub ?? undefined)?.address}</p>
+        <p className="text-xs">{getHub(selectedHub ?? undefined, hubs)?.address}</p>
         <p className="text-xs text-muted-foreground">
-          {getHub(selectedHub ?? undefined)?.operation}
+          {getHub(selectedHub ?? undefined, hubs)?.operation}
         </p>
         <Button asChild variant="outline">
           <Link to="/unidades" onClick={() => setSelectedHub(null)}>
@@ -497,7 +517,7 @@ export function DispatchPage() {
   );
 }
 export function FencesPage() {
-  const { polo } = useDemo();
+  const { polo, networkHubs: hubs } = useDemo();
   const [list, setList] = useState(points);
   const [hubId, setHubId] = useState("araucaria");
   const [draw, setDraw] = useState(false);
@@ -562,7 +582,7 @@ export function FencesPage() {
         </section>
         <section className="space-y-3">
           {list
-            .filter((p) => matchesPolo(p.hubId, polo))
+            .filter((p) => matchesPolo(p.hubId, polo, hubs))
             .map((p) => (
               <article key={p.id} className="panel p-4">
                 <div className="flex items-center gap-2">
@@ -570,7 +590,7 @@ export function FencesPage() {
                   <h3 className="text-sm font-semibold">{p.name}</h3>
                 </div>
                 <p className="my-3 text-xs text-muted-foreground">
-                  {getHub(p.hubId)?.name} • {p.agent} • {p.time}
+                  {getHub(p.hubId, hubs)?.name} • {p.agent} • {p.time}
                 </p>
                 <Status value={p.inside ? "Dentro do perímetro" : "Fora do perímetro"} />
                 <p className="mt-3 text-[10px] text-muted-foreground">
