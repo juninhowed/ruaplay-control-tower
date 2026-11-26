@@ -22,6 +22,8 @@ import { PageHeading, KPI, Status, DemoModal, TabButtons } from "./shared";
 import { fieldPhoto, type TV } from "./demo-data";
 import videoAsset from "@/assets/video.asset.json";
 import { toast } from "sonner";
+import { hubs, polos, getHub, matchesPolo } from "./network-data";
+import { PoloSelector } from "./polo-selector";
 import { isValidPairingPin } from "./demo-rules";
 type MediaItem = { id: number; name: string; type: string; url: string };
 type Playlist = {
@@ -34,39 +36,59 @@ type Playlist = {
   items: string;
 };
 export function TVManagement() {
-  const { tvs, setTVs } = useDemo();
+  const { tvs, setTVs, polo } = useDemo();
   const [tab, setTab] = useState("Telas");
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("Todas");
   const [modal, setModal] = useState("");
   const [pin, setPin] = useState("");
   const [error, setError] = useState("");
+  const [pairHub, setPairHub] = useState("araucaria");
+  const regionalTVs = tvs.filter((t) => matchesPolo(t.hubId, polo));
   const [tvName, setTvName] = useState("");
   const [selected, setSelected] = useState<TV | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const [media, setMedia] = useState<MediaItem[]>([
-    { id: 1, name: "Campanha Verão • Natura", type: "Vídeo • 10 s", url: videoAsset.url },
-    { id: 2, name: "Ação Paulista • Comprovação", type: "Imagem • PNG", url: fieldPhoto },
-    { id: 3, name: "Novos caminhos • Itaú", type: "Vídeo • 10 s", url: videoAsset.url },
+    { id: 1, name: "Ofertas Araucária • Mercadão", type: "Vídeo • 10 s", url: videoAsset.url },
+    { id: 2, name: "Ação Araucária • Comprovação", type: "Imagem • PNG", url: fieldPhoto },
+    { id: 3, name: "Conecta Sul • Mercadão", type: "Vídeo • 10 s", url: videoAsset.url },
   ]);
   const [playlists, setPlaylists] = useState<Playlist[]>([
     {
       id: 1,
-      name: "Campanha Verão",
-      group: "Região Central",
+      name: "Ofertas Araucária",
+      group: "Araucária",
       days: "Seg a Sex",
       start: "08:00",
       end: "20:00",
-      items: "Campanha Verão • Natura",
+      items: "Ofertas Araucária • Mercadão",
     },
     {
       id: 2,
-      name: "Sabores da cidade",
-      group: "Zona Sul",
+      name: "Conecta Sul",
+      group: "Sul / Fazenda Rio Grande",
       days: "Sáb e Dom",
       start: "10:00",
-      end: "22:00",
-      items: "Novos caminhos • Itaú",
+      end: "20:00",
+      items: "Conecta Sul • Mercadão",
+    },
+    {
+      id: 3,
+      name: "Vitrine Centro / Portão",
+      group: "Centro / Portão",
+      days: "Todos os dias",
+      start: "10:00",
+      end: "20:00",
+      items: "Conecta Sul • Mercadão",
+    },
+    {
+      id: 4,
+      name: "Palladium • Mídia interna",
+      group: "Shopping Palladium",
+      days: "Todos os dias",
+      start: "10:00",
+      end: "23:00",
+      items: "Conecta Sul • Mercadão",
     },
   ]);
   const [editing, setEditing] = useState<Playlist | null>(null);
@@ -79,12 +101,13 @@ export function TVManagement() {
       ...tvs,
       {
         id: Date.now(),
-        name: tvName.trim() || `TV São Paulo ${String(tvs.length + 1).padStart(2, "0")}`,
-        location: "Unidade Central • São Paulo",
-        group: "Região Central",
+        name: tvName.trim() || `TV ${getHub(pairHub)?.name ?? "Mercadão"} • Nova`,
+        hubId: pairHub,
+        location: `${getHub(pairHub)?.address} • ${getHub(pairHub)?.city}`,
+        group: polos.find((p) => p.id === getHub(pairHub)?.polo)?.name ?? "Araucária",
         online: true,
         signal: "Agora",
-        content: "Campanha Verão • Natura",
+        content: "Ofertas Araucária • Mercadão",
         temp: 38,
         memory: 24,
       },
@@ -99,7 +122,7 @@ export function TVManagement() {
     <>
       <PageHeading
         title="Gestão de TVs e Mídia"
-        description="Suas telas, conteúdos e campanhas em perfeita sintonia."
+        description="Campanhas do Mercadão segmentadas por Araucária, Sul e Centro / Portão."
       >
         <Button asChild variant="outline">
           <Link to="/player">
@@ -112,16 +135,22 @@ export function TVManagement() {
           Parear nova TV
         </Button>
       </PageHeading>
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <PoloSelector />
+        <span className="text-[10px] text-muted-foreground">
+          12 lojas • Conteúdo regional por polo
+        </span>
+      </div>
       <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <KPI
           label="Telas cadastradas"
-          value={String(tvs.length)}
+          value={String(regionalTVs.length)}
           change="+1"
           icon={<Monitor className="size-4" />}
         />
         <KPI
           label="Telas online"
-          value={String(tvs.filter((t) => t.online).length)}
+          value={String(regionalTVs.filter((t) => t.online).length)}
           change="+2"
           icon={<Wifi className="size-4" />}
         />
@@ -133,7 +162,7 @@ export function TVManagement() {
         />
         <KPI
           label="Telas offline"
-          value={String(tvs.filter((t) => !t.online).length)}
+          value={String(regionalTVs.filter((t) => !t.online).length)}
           change="1 tela"
           warning
           icon={<WifiOff className="size-4" />}
@@ -148,7 +177,8 @@ export function TVManagement() {
         <section className="panel">
           <div className="panel-head">
             <h2 className="panel-title">
-              Todas as telas <span className="ml-1 text-muted-foreground">{tvs.length}</span>
+              Todas as telas{" "}
+              <span className="ml-1 text-muted-foreground">{regionalTVs.length}</span>
             </h2>
             <div className="flex gap-2">
               <input
@@ -184,7 +214,7 @@ export function TVManagement() {
                 </tr>
               </thead>
               <tbody>
-                {tvs
+                {regionalTVs
                   .filter(
                     (t) =>
                       t.name.toLowerCase().includes(query.toLowerCase()) &&
@@ -309,7 +339,7 @@ export function TVManagement() {
                 setEditing({
                   id: Date.now(),
                   name: "",
-                  group: "Região Central",
+                  group: "Araucária",
                   days: "Seg a Sex",
                   start: "08:00",
                   end: "20:00",
@@ -322,6 +352,10 @@ export function TVManagement() {
               Nova playlist
             </Button>
           </div>
+          <p className="mb-4 text-[11px] text-muted-foreground">
+            Lojas de rua: fechamento 20h • Palladium: 23h. Grade de demonstração; horários de
+            abertura não informados.
+          </p>
           <div className="panel mb-5 overflow-x-auto">
             <div className="grid min-w-[650px] grid-cols-7 divide-x">
               {["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"].map((d, i) => (
@@ -333,8 +367,11 @@ export function TVManagement() {
                     {playlists
                       .filter(
                         (p) =>
-                          p.days === "Todos os dias" ||
-                          (i < 5 ? p.days === "Seg a Sex" : p.days === "Sáb e Dom"),
+                          (polo === "todos" ||
+                            p.group === polos.find((x) => x.id === polo)?.name ||
+                            (polo === "centro" && p.group === "Shopping Palladium")) &&
+                          (p.days === "Todos os dias" ||
+                            (i < 5 ? p.days === "Seg a Sex" : p.days === "Sáb e Dom")),
                       )
                       .map((p) => (
                         <Button
@@ -361,25 +398,32 @@ export function TVManagement() {
             </div>
           </div>
           <div className="grid gap-4 md:grid-cols-2">
-            {playlists.map((p) => (
-              <div key={p.id} className="panel flex items-center justify-between p-4">
-                <div>
-                  <p className="font-semibold">{p.name}</p>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    {p.group} • {p.days} • {p.start}–{p.end}
-                  </p>
+            {playlists
+              .filter(
+                (p) =>
+                  polo === "todos" ||
+                  p.group === polos.find((x) => x.id === polo)?.name ||
+                  (polo === "centro" && p.group === "Shopping Palladium"),
+              )
+              .map((p) => (
+                <div key={p.id} className="panel flex items-center justify-between p-4">
+                  <div>
+                    <p className="font-semibold">{p.name}</p>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      {p.group} • {p.days} • {p.start}–{p.end}
+                    </p>
+                  </div>
+                  <Button
+                    variant="outline"
+                    onClick={() => {
+                      setEditing({ ...p });
+                      setModal("Editar playlist");
+                    }}
+                  >
+                    Editar
+                  </Button>
                 </div>
-                <Button
-                  variant="outline"
-                  onClick={() => {
-                    setEditing({ ...p });
-                    setModal("Editar playlist");
-                  }}
-                >
-                  Editar
-                </Button>
-              </div>
-            ))}
+              ))}
           </div>
         </>
       )}
@@ -393,9 +437,19 @@ export function TVManagement() {
               </p>
             </div>
             <label>
+              Unidade da TV
+              <select value={pairHub} onChange={(e) => setPairHub(e.target.value)}>
+                {hubs.map((h) => (
+                  <option key={h.id} value={h.id}>
+                    {h.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
               Nome da tela
               <input
-                placeholder="Ex.: TV Paulista 05"
+                placeholder="Ex.: TV Capela Velha • Balcão"
                 value={tvName}
                 onChange={(e) => setTvName(e.target.value)}
               />
@@ -439,6 +493,11 @@ export function TVManagement() {
                 <strong>{selected.group}</strong>
               </p>
               <p>
+                Fechamento da loja
+                <br />
+                <strong>{getHub(selected.hubId)?.closing ?? "Não informado"}</strong>
+              </p>
+              <p>
                 Temperatura
                 <br />
                 <strong>{selected.temp} °C</strong>
@@ -477,7 +536,7 @@ export function TVManagement() {
                 value={editing.group}
                 onChange={(e) => setEditing({ ...editing, group: e.target.value })}
               >
-                {["Região Central", "Zona Oeste", "Zona Sul"].map((g) => (
+                {[...polos.map((p) => p.name), "Shopping Palladium"].map((g) => (
                   <option key={g}>{g}</option>
                 ))}
               </select>

@@ -28,9 +28,14 @@ import { PageHeading, TabButtons, DemoModal, KPI, Status, PeriodPicker } from ".
 import { chartData, fieldPhoto } from "./demo-data";
 import { toast } from "sonner";
 const proofRows = [
-  { campaign: "Campanha Verão • Natura", tv: "TV Paulista 01", plays: 1248, time: "3h 28min" },
-  { campaign: "Novos caminhos • Itaú", tv: "TV Consolação 02", plays: 864, time: "2h 24min" },
-  { campaign: "Sabores da cidade • iFood", tv: "TV Vila Mariana 04", plays: 734, time: "2h 02min" },
+  { campaign: "Ofertas Araucária • Mercadão", tv: "TV Araucária", plays: 1248, time: "3h 28min" },
+  { campaign: "Conecta Sul • Mercadão", tv: "TV Izaac", plays: 864, time: "2h 24min" },
+  {
+    campaign: "Vitrine Centro / Portão • Mercadão",
+    tv: "TV Shopping Palladium",
+    plays: 734,
+    time: "2h 02min",
+  },
 ];
 function Chart({
   title,
@@ -149,10 +154,10 @@ export function ReportsPage() {
             color="var(--warning)"
             bar
             data={[
-              { day: "Paulista", horas: 7.6 },
-              { day: "Augusta", horas: 6.8 },
-              { day: "Paraíso", horas: 7.1 },
-              { day: "Pinheiros", horas: 5.9 },
+              { day: "Araucária", horas: 7.6 },
+              { day: "Centro", horas: 6.8 },
+              { day: "Izaac", horas: 7.1 },
+              { day: "Palladium", horas: 5.9 },
             ]}
           />
           <Chart
@@ -223,10 +228,10 @@ export function ReportsPage() {
   );
 }
 const audit = [
-  ["14:20", "Junior Cirilo", "Atualizou a playlist Campanha Verão", "Mídia"],
+  ["14:20", "Junior Cirilo", "Atualizou a playlist Ofertas Araucária", "Mídia"],
   ["14:12", "Camila Rocha", "Despachou o pedido #1043 para João Silva", "Logística"],
   ["13:58", "Junior Cirilo", "Aprovou a comprovação #003", "Campo"],
-  ["13:40", "Rafael Lima", "Pareou TV Vila Mariana 04", "Mídia"],
+  ["13:40", "Rafael Lima", "Pareou TV Shopping Palladium", "Mídia"],
   ["13:15", "Junior Cirilo", "Atualizou escala semanal", "Equipe"],
 ];
 export function SecurityPage() {
@@ -300,7 +305,7 @@ export function SecurityPage() {
                     ["Junior Cirilo", "junior@ruaplay.example", "Admin"],
                     ["Camila Rocha", "camila@ruaplay.example", "Supervisor de Logística"],
                     ["Rafael Lima", "rafael@ruaplay.example", "Operador de Mídia"],
-                    ["Fernanda Souza", "fernanda@natura.example", "Anunciante"],
+                    ["Fernanda Souza", "fernanda@mercadao.example", "Anunciante"],
                   ].map((u) => (
                     <tr key={u[0]}>
                       {u.map((v, i) => (
@@ -401,7 +406,7 @@ export function AdvertiserPage() {
         description="Veja como suas campanhas estão chegando mais longe."
       >
         <span className="rounded-md border bg-card px-3 py-2 text-xs font-semibold">
-          Natura • Conta demonstrativa
+          Mercadão dos Celulares • Conta demonstrativa
         </span>
       </PageHeading>
       <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -420,14 +425,14 @@ export function AdvertiserPage() {
         />
         <KPI
           label="Telas da campanha"
-          value="8"
+          value="12"
           change="+2"
           icon={<Monitor className="size-4" />}
         />
       </div>
       <h2 className="mb-4 text-base font-semibold">Suas campanhas</h2>
       <div className="mb-6 grid gap-5 md:grid-cols-2">
-        {["Campanha Verão", "Natureza na cidade"].map((name, i) => (
+        {["Ofertas Araucária", "Conecta Sul"].map((name, i) => (
           <article key={name} className="panel">
             <div className="relative h-40 overflow-hidden">
               <img
@@ -436,7 +441,7 @@ export function AdvertiserPage() {
                 className="size-full object-cover"
               />
               <span className="absolute bottom-3 left-4 rounded bg-card px-2 py-1 text-[10px] text-primary">
-                NATURA • {i === 0 ? "TV + PANFLETAGEM" : "PANFLETAGEM"}
+                MERCADÃO • {i === 0 ? "TV + PANFLETAGEM" : "PANFLETAGEM"}
               </span>
             </div>
             <div className="p-5">
@@ -445,7 +450,7 @@ export function AdvertiserPage() {
                 <Status value="Online" />
               </div>
               <p className="my-3 text-xs text-muted-foreground">
-                01 nov. – 30 nov. 2026 • Região Central
+                01 nov. – 30 nov. 2026 • Araucária / Curitiba
               </p>
               <div className="flex justify-between border-t pt-4 text-xs">
                 <span>{i === 0 ? "1.248 exibições" : "2.000 panfletos"}</span>
@@ -464,7 +469,7 @@ export function AdvertiserPage() {
       </div>
       <Chart title="Panfletos entregues nesta semana" metric="panfletos" />
       <DemoModal title={detail} open={!!detail} onClose={() => setDetail("")}>
-        <p className="text-sm">Campanha em andamento • São Paulo, Região Central</p>
+        <p className="text-sm">Campanha em andamento • Curitiba e região • 3 polos</p>
         <div className="grid grid-cols-2 gap-4 border-y py-4">
           <p>
             <strong className="text-xl">1.248</strong>
@@ -476,7 +481,7 @@ export function AdvertiserPage() {
           </p>
         </div>
         <p className="text-xs text-muted-foreground">
-          TV Paulista 01 • TV Consolação 02 • 8 telas participantes. Resultados fictícios.
+          TV Araucária • TV Izaac • 12 telas da rede. Resultados fictícios.
         </p>
       </DemoModal>
     </>

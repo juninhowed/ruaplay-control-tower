@@ -12,8 +12,14 @@ function useDemoValue() {
   const [tvs, setTVs] = useState<TV[]>(initialTVs);
   const [alerts, setAlerts] = useState(initialAlerts);
   const [orders, setOrders] = useState(initialOrders);
+  const [polo, setPolo] = useState("todos");
+  const [selectedHub, setSelectedHub] = useState<string | null>(null);
   const [selectedAgent, setSelectedAgent] = useState<number | null>(null);
   return {
+    polo,
+    setPolo,
+    selectedHub,
+    setSelectedHub,
     agents,
     setAgents,
     tvs,

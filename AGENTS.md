@@ -37,3 +37,4 @@ use the editor.
 - Keep operational demo data in a shared React context and transient feature state locally; this prototype intentionally has no backend or browser persistence.
 - Define all visual colors, map styling and device layouts in the global semantic design system; both themes must use the same roles.
 - Use react-zoom-pan-pinch for illustrative maps and local mock transitions for device capabilities; no map API, location tracking or device permissions are needed.
+- Use the shared network-data module as the source of hub identities, addresses and pole membership; orders, screens and regional filters must resolve the same hub IDs.

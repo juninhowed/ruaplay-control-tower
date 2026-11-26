@@ -9,6 +9,7 @@ import { routeTree } from "@/routeTree.gen";
 describe("App routing", () => {
   it.each([
     "/equipe",
+    "/unidades",
     "/despacho",
     "/pontos",
     "/comprovacoes",

@@ -1,0 +1,81 @@
+import { describe, expect, it } from "vitest";
+import {
+  hubs,
+  getHub,
+  createNetworkOrder,
+  matchesPolo,
+  findNearestAvailableAgent,
+} from "@/components/rotamidia/network-data";
+import { initialTVs, initialOrders } from "@/components/rotamidia/demo-data";
+
+describe("Rede Mercadão dos Celulares", () => {
+  it("includes all 12 supplied units, grouped 2 / 8 / 2", () => {
+    expect(hubs).toHaveLength(12);
+    expect(hubs.filter((h) => h.polo === "araucaria")).toHaveLength(2);
+    expect(hubs.filter((h) => h.polo === "sul")).toHaveLength(8);
+    expect(hubs.filter((h) => h.polo === "centro")).toHaveLength(2);
+  });
+  it.each([
+    ["araucaria", "Av. Dr. Vítor do Amaral, 33"],
+    ["capela", "R. Avestruz, 321"],
+    ["fazendinha", "R. Raul Pompéia, 377"],
+    ["cic", "Rua Lea Moreira de Souza Moura, 245 – Loja 01"],
+    ["izaac", "R. Izaac Ferreira da Cruz, 3230"],
+    ["bairro-novo", "R. São José dos Pinhais, 1244"],
+    ["xapinhal", "R. Marte, 648"],
+    ["osternack", "R. Eduardo Pinto da Rocha, 3664"],
+    ["eucaliptos", "Av. Brasil, 1686"],
+    ["santa-terezinha", "Av. Nossa Senhora Aparecida, 971"],
+    ["centro", "R. Mal. Deodoro, 08"],
+    ["palladium", "Av. Pres. Kennedy, 4121 – Loja 3065, Piso L3"],
+  ])("preserves the supplied address of %s", (id, address) =>
+    expect(getHub(id)?.address).toBe(address),
+  );
+  it("keeps the two Fazenda Rio Grande locations distinct", () => {
+    expect(getHub("eucaliptos")?.neighborhood).toBe("Eucaliptos");
+    expect(getHub("santa-terezinha")?.neighborhood).toBe("Santa Terezinha");
+    expect(getHub("eucaliptos")?.city).toBe("Fazenda Rio Grande");
+    expect(getHub("santa-terezinha")?.city).toBe("Fazenda Rio Grande");
+  });
+  it("closes street units at 20h and Palladium at 23h", () => {
+    expect(hubs.filter((h) => h.id !== "palladium").map((h) => h.closing)).toEqual(
+      Array(11).fill("20:00"),
+    );
+    expect(getHub("palladium")?.closing).toBe("23:00");
+  });
+  it("assigns one demonstration TV to each supplied unit", () => {
+    expect(initialTVs).toHaveLength(12);
+    expect(new Set(initialTVs.map((t) => t.hubId)).size).toBe(12);
+    expect(initialTVs.filter((t) => matchesPolo(t.hubId, "sul"))).toHaveLength(8);
+  });
+  it("uses the supplied Araucária and Capela addresses in a material replenishment order", () => {
+    const order = createNetworkOrder(
+      123,
+      "araucaria",
+      "capela",
+      "Reposição de panfletos",
+      "A estimar",
+      "A estimar",
+    );
+    expect(order.origin).toBe("Av. Dr. Vítor do Amaral, 33 – Centro, Araucária - PR");
+    expect(order.destination).toBe("R. Avestruz, 321 – Capela Velha, Araucária - PR");
+    expect(order.status).toBe("Aguardando");
+    expect(initialOrders.every((o) => getHub(o.originHub) && getHub(o.destinationHub))).toBe(true);
+  });
+  it("dispatches only the nearest online motoboy, excluding busy and offline agents", () => {
+    const agents = [
+      { name: "Offline", role: "Motoboy", status: "Offline", x: 138, y: 241 },
+      { name: "Ocupado", role: "Motoboy", status: "Em rota", x: 138, y: 241 },
+      { name: "Promotor", role: "Promotor", status: "Online", x: 138, y: 241 },
+      { name: "Perto", role: "Motoboy", status: "Online", x: 140, y: 242 },
+      { name: "Longe", role: "Motoboy", status: "Online", x: 500, y: 300 },
+    ];
+    expect(findNearestAvailableAgent(agents, "araucaria")?.name).toBe("Perto");
+    expect(
+      findNearestAvailableAgent(
+        agents.filter((a) => a.status !== "Online"),
+        "araucaria",
+      ),
+    ).toBeUndefined();
+  });
+});

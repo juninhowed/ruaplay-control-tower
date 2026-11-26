@@ -20,13 +20,30 @@ import { Button } from "@/components/ui/button";
 import { useDemo } from "./demo-state";
 import { KPI, PageHeading, Status, DemoModal, PeriodPicker } from "./shared";
 import { OperationMap } from "./operation-map";
+import { hubs, polos, getHub, matchesPolo } from "./network-data";
+import { PoloSelector } from "./polo-selector";
 import { toast } from "sonner";
 export function Overview() {
-  const { agents, alerts, setAlerts, selectedAgent, setSelectedAgent, orders, tvs } = useDemo();
+  const {
+    agents,
+    alerts,
+    setAlerts,
+    selectedAgent,
+    setSelectedAgent,
+    orders,
+    tvs,
+    polo,
+    setPolo,
+    selectedHub,
+    setSelectedHub,
+  } = useDemo();
   const [period, setPeriod] = useState("Hoje, 26 nov.");
   const [agentFilter, setAgentFilter] = useState("Todos");
   const [filters, setFilters] = useState(false);
   const [detail, setDetail] = useState<number | null>(null);
+  const regionalAgents = agents.filter((a) => matchesPolo(a.hubId, polo));
+  const regionalTVs = tvs.filter((t) => matchesPolo(t.hubId, polo));
+  const regionalHubs = hubs.filter((h) => polo === "todos" || h.polo === polo);
   const activeAlerts = alerts.filter((a) => !a.resolved);
   const selected = agents.find((a) => a.id === selectedAgent);
   const alert = alerts.find((a) => a.id === detail);
@@ -36,7 +53,8 @@ export function Overview() {
     <>
       <PageHeading
         title="Torre de Controle"
-        description="Uma visão completa da sua operação, em tempo real."
+        eyebrow="MERCADÃO DOS CELULARES"
+        description="Motorádio, panfletagem e mídia em Araucária, Curitiba e Fazenda Rio Grande."
       >
         <PeriodPicker value={period} onChange={setPeriod} />
         <Button
@@ -53,8 +71,22 @@ export function Overview() {
           Filtrar operação
         </Button>
       </PageHeading>
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <PoloSelector />
+        <Button asChild variant="link" className="p-0 text-xs">
+          <Link to="/unidades">
+            {regionalHubs.length} unidades • 3 polos
+            <ChevronRight />
+          </Link>
+        </Button>
+      </div>
       <div className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
-        <KPI label="Agentes ativos" value="24" change="+3" icon={<Users className="size-4" />} />
+        <KPI
+          label="Agentes ativos"
+          value={String(regionalAgents.filter((a) => a.status !== "Offline").length)}
+          change="+3"
+          icon={<Users className="size-4" />}
+        />
         <KPI
           label={weekly ? "Entregas na semana" : monthly ? "Entregas no mês" : "Entregas hoje"}
           value={weekly ? "391" : monthly ? "1.684" : "148"}
@@ -69,13 +101,13 @@ export function Overview() {
         />
         <KPI
           label="TVs online"
-          value={`${18 + tvs.filter((t) => t.online).length}`}
+          value={String(regionalTVs.filter((t) => t.online).length)}
           change="+2"
           icon={<Monitor className="size-4" />}
         />
         <KPI
           label="Alertas abertos"
-          value={String(activeAlerts.length + 2)}
+          value={String(activeAlerts.length)}
           change={`${activeAlerts.length} prioritários`}
           warning
           icon={<TriangleAlert className="size-4" />}
@@ -88,7 +120,7 @@ export function Overview() {
               <MapPin className="size-4 text-primary" />
               <h2 className="panel-title">Mapa da operação</h2>
               <span className="ml-1 hidden text-[10px] text-muted-foreground sm:inline">
-                São Paulo, SP
+                Curitiba e região, PR
               </span>
             </div>
             <span className="flex items-center gap-1.5 text-[10px] text-success">
@@ -104,7 +136,7 @@ export function Overview() {
                   {selected.name} • {selected.role} • {selected.status}
                 </span>
               ) : (
-                "24 agentes em campo · 21 TVs conectadas"
+                `${regionalAgents.length} agentes • ${regionalTVs.filter((t) => t.online).length} TVs online • ${regionalHubs.length} hubs`
               )}
             </span>
             <span className="hidden sm:inline">Última atualização: agora</span>
@@ -114,7 +146,9 @@ export function Overview() {
           <div className="panel-head">
             <h2 className="panel-title">
               Agentes em campo{" "}
-              <span className="ml-1 text-[11px] font-normal text-muted-foreground">24</span>
+              <span className="ml-1 text-[11px] font-normal text-muted-foreground">
+                {regionalAgents.length}
+              </span>
             </h2>
             <Button asChild variant="link" className="h-auto p-0 text-[10px]">
               <Link to="/equipe">
@@ -137,7 +171,7 @@ export function Overview() {
             ))}
           </div>
           <div>
-            {agents
+            {regionalAgents
               .filter(
                 (a) =>
                   agentFilter === "Todos" ||
@@ -231,7 +265,7 @@ export function Overview() {
             {
               title: "Entrega concluída",
               name: "João Silva",
-              text: "Pedido #1041 · Rua Augusta, 1.200",
+              text: "Pedido #1041 · Araucária → Capela Velha",
               time: "14:32",
               icon: CheckCircle2,
               color: "text-success bg-success-soft",
@@ -239,7 +273,7 @@ export function Overview() {
             {
               title: "Comprovação recebida",
               name: "Ana Oliveira",
-              text: "Paulista × Consolação · 250 panfletos",
+              text: "Entorno Araucária · 250 panfletos",
               time: "14:28",
               icon: Files,
               color: "text-info bg-info-soft",
@@ -247,7 +281,7 @@ export function Overview() {
             {
               title: "Playlist atualizada",
               name: "Junior Cirilo",
-              text: "Campanha Verão · 8 telas",
+              text: "Conecta Sul • 8 telas do polo",
               time: "14:20",
               icon: Monitor,
               color: "text-media bg-media-soft",
@@ -269,6 +303,10 @@ export function Overview() {
         </section>
       </div>
       <DemoModal title="Filtrar operação" open={filters} onClose={() => setFilters(false)}>
+        <label>
+          Polo operacional
+          <PoloSelector />
+        </label>
         <label>
           Tipo de agente
           <select value={agentFilter} onChange={(e) => setAgentFilter(e.target.value)}>
@@ -304,6 +342,23 @@ export function Overview() {
           }}
         >
           Marcar como tratado
+        </Button>
+      </DemoModal>
+      <DemoModal
+        title={getHub(selectedHub ?? undefined)?.name ?? "Hub"}
+        open={!!selectedHub}
+        onClose={() => setSelectedHub(null)}
+      >
+        <p className="text-xs">
+          {getHub(selectedHub ?? undefined)?.address} • {getHub(selectedHub ?? undefined)?.city}
+        </p>
+        <p className="text-xs text-muted-foreground">
+          {getHub(selectedHub ?? undefined)?.operation}
+        </p>
+        <Button asChild variant="outline">
+          <Link to="/unidades" onClick={() => setSelectedHub(null)}>
+            Ver unidades e polos
+          </Link>
         </Button>
       </DemoModal>
     </>

@@ -33,6 +33,7 @@ import { OperationMap } from "./operation-map";
 import { fieldPhoto, nextDeliveryStatus } from "./demo-data";
 import { useDemo } from "./demo-state";
 import { toast } from "sonner";
+import { getHub } from "./network-data";
 import { changeLeaflets } from "./demo-rules";
 export function AgentApp() {
   const { agents, orders, setOrders } = useDemo();
@@ -47,6 +48,7 @@ export function AgentApp() {
   const [sos, setSos] = useState(false);
   const [selectedOrder, setSelectedOrder] = useState(1043);
   const agent = agents.find((a) => a.role === role);
+  const agentHub = getHub(agent?.hubId);
   const order = orders.find((o) => o.id === selectedOrder);
   useEffect(() => {
     if (!active) return;
@@ -116,7 +118,9 @@ export function AgentApp() {
                     className="mt-10 size-20 rounded-full object-cover"
                   />
                   <h3 className="mt-4 font-semibold">{agent?.name}</h3>
-                  <p className="mt-1 text-xs text-muted-foreground">{role} • São Paulo</p>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    {role} • Araucária / Curitiba
+                  </p>
                   <Button
                     className="mt-8 h-12 w-full"
                     onClick={() => {
@@ -145,7 +149,7 @@ export function AgentApp() {
                     <h3 className="mt-2 text-lg font-semibold">09:00 – 18:00</h3>
                     <p className="mt-2 flex items-center gap-1 text-xs text-muted-foreground">
                       <MapPin className="size-3" />
-                      Paulista × Consolação
+                      Entorno • Av. Dr. Vítor do Amaral
                     </p>
                   </div>
                   <div className="mt-5">
@@ -177,9 +181,9 @@ export function AgentApp() {
                   <div className="my-5 flex items-center gap-2 text-xs">
                     <MapPin className="size-4 text-primary" />
                     <div>
-                      Paulista × Consolação
+                      Entorno • Av. Dr. Vítor do Amaral
                       <p className="mt-1 text-[10px] text-muted-foreground">
-                        -23.5614, -46.6558 • Local simulado
+                        Localização demonstrativa • Paraná • Local simulado
                       </p>
                     </div>
                     <Check className="ml-auto size-4 text-success" />
@@ -208,7 +212,7 @@ export function AgentApp() {
                       <OperationMap compact fence />
                       <div className="mt-2 flex items-center gap-1 text-[10px] text-success">
                         <MapPin className="size-3" />
-                        Dentro do perímetro • Paulista × Consolação
+                        Dentro do perímetro • Entorno • Av. Dr. Vítor do Amaral
                       </div>
                       <div className="my-5 flex items-center justify-between">
                         <Button
@@ -304,7 +308,7 @@ export function AgentApp() {
                     <div className="absolute bottom-0 left-0 right-0 bg-overlay p-3 text-[10px] text-device-foreground">
                       26/11/2026 • 14:32
                       <br />
-                      -23.5614, -46.6558 • {count} panfletos
+                      Localização demonstrativa • Paraná • {count} panfletos
                     </div>
                   </div>
                   <Button
@@ -330,13 +334,15 @@ export function AgentApp() {
                     <h2 className="text-lg font-semibold">Corrida #{order?.id}</h2>
                     <Status value={order?.status ?? "Em coleta"} />
                   </div>
-                  <OperationMap compact route />
+                  <OperationMap compact route orderId={selectedOrder} />
                   <div className="my-4 flex items-start gap-2 rounded-md bg-info-soft p-3 text-info">
                     <Navigation className="mt-0.5 size-4" />
                     <div>
-                      <p className="text-xs font-semibold">Siga pela Rua Augusta</p>
+                      <p className="text-xs font-semibold">
+                        {getHub(order?.originHub)?.name} → {getHub(order?.destinationHub)?.name}
+                      </p>
                       <p className="mt-1 text-[10px]">
-                        Vire à direita em 250 m • Navegação simulada
+                        Consulte os endereços dos hubs • Trajeto ilustrativo
                       </p>
                     </div>
                   </div>
@@ -390,7 +396,7 @@ export function AgentApp() {
                     <p className="mt-1 text-xs text-muted-foreground">{role} • Autônomo</p>
                   </div>
                   <p className="border-y py-4 text-xs text-muted-foreground">
-                    São Paulo • Unidade Central
+                    Araucária / Curitiba • Unidade Central
                     <br />
                     <span className="mt-2 block">(11) 99999-1234 • Dados fictícios</span>
                   </p>
@@ -517,7 +523,9 @@ export function AgentApp() {
             />
             <div>
               <h2 className="text-lg font-semibold">{agent?.name}</h2>
-              <p className="mt-1 text-xs text-muted-foreground">{role} • Operação São Paulo</p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                {role} • Operação Araucária / Curitiba
+              </p>
             </div>
           </div>
           <div className="mt-6 border-y py-5">
@@ -539,8 +547,8 @@ export function AgentApp() {
               <Status value={active ? "Online" : "Offline"} />
             </div>
             <div className="mt-4 flex justify-between text-xs">
-              <span className="text-muted-foreground">Ponto de atuação</span>
-              <span>Paulista × Consolação</span>
+              <span className="text-muted-foreground">Hub de apoio</span>
+              <span>{agentHub?.name ?? "Araucária"}</span>
             </div>
             <div className="mt-4 flex justify-between text-xs">
               <span className="text-muted-foreground">Comprovações</span>
@@ -562,7 +570,9 @@ export function AgentApp() {
                 >
                   {active ? "Turno iniciado" : "Check-in pendente"}
                 </p>
-                <p className="mt-1 text-[10px] text-muted-foreground">Paulista × Consolação</p>
+                <p className="mt-1 text-[10px] text-muted-foreground">
+                  Entorno • Av. Dr. Vítor do Amaral
+                </p>
               </div>
               <div>
                 <p className="text-xs font-medium">

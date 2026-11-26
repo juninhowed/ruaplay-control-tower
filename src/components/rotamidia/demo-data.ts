@@ -5,6 +5,7 @@ import agent3 from "@/assets/agent-3.asset.json";
 import agent4 from "@/assets/agent-4.asset.json";
 import agent5 from "@/assets/agent-5.asset.json";
 import field from "@/assets/field.asset.json";
+import { hubs, polos, createNetworkOrder, type NetworkOrder } from "./network-data";
 export const fieldPhoto = field.url;
 export type Agent = {
   id: number;
@@ -14,6 +15,7 @@ export type Agent = {
   shift: string;
   cnh: string;
   photo: string;
+  hubId?: string;
   x: number;
   y: number;
 };
@@ -26,8 +28,9 @@ export const initialAgents: Agent[] = [
     shift: "08:00 – 17:00",
     cnh: "20/08/2027",
     photo: agent0.url,
-    x: 455,
-    y: 226,
+    x: 165,
+    y: 218,
+    hubId: "araucaria",
   },
   {
     id: 2,
@@ -37,8 +40,9 @@ export const initialAgents: Agent[] = [
     shift: "09:00 – 18:00",
     cnh: "Não se aplica",
     photo: agent1.url,
-    x: 345,
-    y: 286,
+    x: 107,
+    y: 250,
+    hubId: "araucaria",
   },
   {
     id: 3,
@@ -48,8 +52,9 @@ export const initialAgents: Agent[] = [
     shift: "08:00 – 17:00",
     cnh: "12/10/2026",
     photo: agent2.url,
-    x: 235,
-    y: 150,
+    x: 309,
+    y: 230,
+    hubId: "cic",
   },
   {
     id: 4,
@@ -59,8 +64,9 @@ export const initialAgents: Agent[] = [
     shift: "10:00 – 19:00",
     cnh: "Não se aplica",
     photo: agent3.url,
-    x: 580,
-    y: 174,
+    x: 517,
+    y: 101,
+    hubId: "centro",
   },
   {
     id: 5,
@@ -70,8 +76,9 @@ export const initialAgents: Agent[] = [
     shift: "08:00 – 17:00",
     cnh: "14/03/2028",
     photo: agent4.url,
-    x: 630,
-    y: 318,
+    x: 461,
+    y: 331,
+    hubId: "eucaliptos",
   },
   {
     id: 6,
@@ -81,11 +88,13 @@ export const initialAgents: Agent[] = [
     shift: "14:00 – 22:00",
     cnh: "18/11/2025",
     photo: agent5.url,
-    x: 147,
-    y: 312,
+    x: 475,
+    y: 169,
+    hubId: "palladium",
   },
 ];
 export type TV = {
+  hubId?: string;
   id: number;
   name: string;
   location: string;
@@ -96,57 +105,28 @@ export type TV = {
   temp: number;
   memory: number;
 };
-export const initialTVs: TV[] = [
-  {
-    id: 1,
-    name: "TV Paulista 01",
-    location: "Shopping Cidade São Paulo",
-    group: "Região Central",
-    online: true,
-    signal: "Há 12 segundos",
-    content: "Campanha Verão • Natura",
-    temp: 42,
-    memory: 38,
-  },
-  {
-    id: 2,
-    name: "TV Consolação 02",
-    location: "Galeria Consolação",
-    group: "Região Central",
-    online: true,
-    signal: "Há 8 segundos",
-    content: "Novos caminhos • Itaú",
-    temp: 39,
-    memory: 45,
-  },
-  {
-    id: 3,
-    name: "TV Pinheiros 03",
-    location: "Mercado de Pinheiros",
-    group: "Zona Oeste",
-    online: false,
-    signal: "Há 32 minutos",
-    content: "Campanha Verão • Natura",
-    temp: 0,
-    memory: 0,
-  },
-  {
-    id: 4,
-    name: "TV Vila Mariana 04",
-    location: "Centro Comercial Vila Mariana",
-    group: "Zona Sul",
-    online: true,
-    signal: "Há 5 segundos",
-    content: "Sabores da cidade • iFood",
-    temp: 41,
-    memory: 32,
-  },
-];
+export const initialTVs: TV[] = hubs.map((hub, i) => ({
+  id: i + 1,
+  hubId: hub.id,
+  name: `TV ${hub.name}`,
+  location: `${hub.address} • ${hub.city}`,
+  group: polos.find((p) => p.id === hub.polo)?.name ?? hub.polo,
+  online: hub.id !== "cic",
+  signal: hub.id === "cic" ? "Há 32 minutos" : `Há ${5 + i} segundos`,
+  content:
+    hub.polo === "araucaria"
+      ? "Ofertas Araucária • Mercadão"
+      : hub.polo === "sul"
+        ? "Conecta Sul • Mercadão"
+        : "Vitrine Centro / Portão • Mercadão",
+  temp: hub.id === "cic" ? 0 : 38 + (i % 5),
+  memory: hub.id === "cic" ? 0 : 28 + i * 2,
+}));
 export const initialAlerts = [
   {
     id: 1,
     title: "Agente fora do perímetro",
-    body: "Ana Oliveira • Av. Paulista × Consolação",
+    body: "Ana Oliveira • Entorno da base Araucária",
     time: "Há 2 min",
     kind: "warning",
     resolved: false,
@@ -154,7 +134,7 @@ export const initialAlerts = [
   {
     id: 2,
     title: "TV sem conexão",
-    body: "TV Pinheiros 03 • Último sinal há 32 min",
+    body: "TV CIC • Último sinal há 32 min",
     time: "Há 8 min",
     kind: "media",
     resolved: false,
@@ -168,55 +148,83 @@ export const initialAlerts = [
     resolved: false,
   },
 ];
-export const initialOrders = [
-  {
-    id: 1042,
-    origin: "Rua Augusta, 1.200",
-    destination: "Av. Paulista, 1.578",
-    distance: "2,4 km",
-    eta: "12 min",
-    status: "Aguardando",
-    agent: "Não atribuído",
-  },
-  {
-    id: 1043,
-    origin: "Rua Oscar Freire, 540",
-    destination: "Rua dos Pinheiros, 870",
-    distance: "3,8 km",
-    eta: "18 min",
-    status: "Em coleta",
-    agent: "João Silva",
-  },
-  {
-    id: 1044,
-    origin: "Av. Brigadeiro Luís Antônio, 900",
-    destination: "Rua Vergueiro, 1.000",
-    distance: "4,1 km",
-    eta: "21 min",
-    status: "Em entrega",
-    agent: "Carlos Santos",
-  },
+export const initialOrders: NetworkOrder[] = [
+  createNetworkOrder(
+    1042,
+    "araucaria",
+    "capela",
+    "Reposição de panfletos • 1.500 unidades",
+    "6,2 km",
+    "18 min",
+  ),
+  createNetworkOrder(
+    1043,
+    "cic",
+    "fazendinha",
+    "Transferência de aparelhos • 3 volumes",
+    "5,8 km",
+    "20 min",
+    "Em coleta",
+    "João Silva",
+  ),
+  createNetworkOrder(
+    1044,
+    "izaac",
+    "bairro-novo",
+    "Entrega de acessórios • 2 volumes",
+    "2,1 km",
+    "9 min",
+    "Em entrega",
+    "Carlos Santos",
+  ),
+  createNetworkOrder(
+    1045,
+    "eucaliptos",
+    "santa-terezinha",
+    "Reposição de panfletos • 800 unidades",
+    "4,3 km",
+    "14 min",
+  ),
+  createNetworkOrder(
+    1046,
+    "centro",
+    "palladium",
+    "Material de campanha • 1 kit",
+    "7,4 km",
+    "24 min",
+  ),
 ];
 export const points = [
   {
     id: 1,
-    name: "Paulista × Consolação",
+    hubId: "araucaria",
+    name: "Entorno • Av. Dr. Vítor do Amaral",
     agent: "Ana Oliveira",
     time: "09:00 – 18:00",
     inside: false,
   },
   {
     id: 2,
-    name: "Augusta × Oscar Freire",
+    hubId: "centro",
+    name: "Entorno • R. Mal. Deodoro",
     agent: "Mariana Costa",
     time: "10:00 – 19:00",
     inside: true,
   },
   {
     id: 3,
-    name: "Vergueiro × Paraíso",
+    hubId: "izaac",
+    name: "Entorno • R. Izaac Ferreira da Cruz",
     agent: "Beatriz Lima",
     time: "08:00 – 17:00",
+    inside: true,
+  },
+  {
+    id: 4,
+    hubId: "palladium",
+    name: "Acessos externos • Av. Pres. Kennedy",
+    agent: "Camila Rocha",
+    time: "10:00 – 19:00",
     inside: true,
   },
 ];

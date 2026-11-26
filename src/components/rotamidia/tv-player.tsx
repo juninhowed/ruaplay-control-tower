@@ -66,7 +66,7 @@ export function TVPlayer() {
           <>
             <video src={video.url} poster={fieldPhoto} autoPlay muted loop playsInline controls />
             <div className="absolute bottom-0 left-0 right-0 flex items-center justify-between bg-overlay px-4 py-2 text-[10px]">
-              <span>TV Paulista 01 • Campanha Verão</span>
+              <span>TV Araucária • Ofertas Mercadão</span>
               <span className="flex items-center gap-2">
                 <Wifi className="size-3" />
                 Online • Demo

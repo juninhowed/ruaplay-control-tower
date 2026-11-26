@@ -1,6 +1,7 @@
 import { useState, useEffect, type ReactNode } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import {
+  Store,
   LayoutDashboard,
   Users,
   Route,
@@ -30,6 +31,7 @@ import { DemoModal } from "./shared";
 import { useDemo } from "./demo-state";
 const navigation = [
   { label: "Visão Geral", to: "/", icon: LayoutDashboard },
+  { label: "Unidades e Polos", to: "/unidades", icon: Store },
   { label: "Equipe e Frota", to: "/equipe", icon: Users },
   { label: "Roteirização e Despacho", to: "/despacho", icon: Route },
   { label: "Pontos e Cercas Virtuais", to: "/pontos", icon: MapPinned },
@@ -80,15 +82,15 @@ export function AppShell({ children }: { children: ReactNode }) {
           <Button
             variant="outline"
             className="mx-4 mb-2 h-12 justify-start gap-2 text-xs"
-            onClick={() => setModal("Operação São Paulo")}
+            onClick={() => setModal("Rede Mercadão")}
           >
             <span className="grid size-7 place-items-center rounded bg-accent text-primary">
               <BriefcaseBusiness className="size-4" />
             </span>
             <span className="text-left">
-              Operação São Paulo
+              Rede Mercadão
               <span className="block text-[9px] font-normal text-muted-foreground">
-                Ambiente de demonstração
+                Curitiba e região • Demo
               </span>
             </span>
             <ChevronDown className="ml-auto size-3" />
@@ -294,12 +296,14 @@ export function AppShell({ children }: { children: ReactNode }) {
               Sair
             </Button>
           </>
-        ) : modal === "Operação São Paulo" ? (
-          <p>São Paulo • Unidade Central • Conta de demonstração</p>
+        ) : modal === "Rede Mercadão" ? (
+          <p>
+            Mercadão dos Celulares • 12 unidades • 3 polos logísticos. Araucária, Curitiba e Fazenda
+            Rio Grande.
+          </p>
         ) : (
           <p className="text-sm text-muted-foreground">
-            Ambiente demonstrativo sem conexão com operações reais. Contato:
-            contato@ruaplay.example
+            Ambiente demonstrativo sem conexão com operações reais. Contato: contato@ruaplay.example
           </p>
         )}
       </DemoModal>
