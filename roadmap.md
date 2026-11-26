@@ -1,5 +1,9 @@
 # Ruaplay
 
+- [x] Redesenhar Relatórios e BI: seis abas, filtros globais e seleção cruzada.
+- [x] Completar análise operacional e resumos de campanhas, estoque, equipe, TVs e financeiro.
+- [x] Verificar comparação, filtros, estados vazios, temas e telas de computador/celular.
+
 - [x] Estoque de material: central, controle por promotor, reposições, extrato e consumo.
 - [x] Material no aplicativo do promotor: recebimento, entregas, saldo, reposição e fechamento.
 - [x] Rotas de panfletagem com aceite no painel e no aplicativo (Curitiba e região, confirmado).

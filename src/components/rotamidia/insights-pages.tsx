@@ -10,35 +10,13 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from "recharts";
-import {
-  Download,
-  FileSpreadsheet,
-  ShieldCheck,
-  Lock,
-  Check,
-  Play,
-  Files,
-  Monitor,
-  ArrowUpRight,
-  Users,
-  CalendarDays,
-} from "lucide-react";
+import { ShieldCheck, Lock, Play, Files, Monitor, ArrowUpRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { PageHeading, TabButtons, DemoModal, KPI, Status, PeriodPicker } from "./shared";
+import { PageHeading, TabButtons, DemoModal, KPI, Status } from "./shared";
 import { chartData, fieldPhoto } from "./demo-data";
 import { toast } from "sonner";
 import { Link } from "@tanstack/react-router";
 import { useDemo } from "./demo-state";
-const proofRows = [
-  { campaign: "Ofertas Araucária • Mercadão", tv: "TV Araucária", plays: 1248, time: "3h 28min" },
-  { campaign: "Conecta Sul • Mercadão", tv: "TV Izaac", plays: 864, time: "2h 24min" },
-  {
-    campaign: "Vitrine Centro / Portão • Mercadão",
-    tv: "TV Shopping Palladium",
-    plays: 734,
-    time: "2h 02min",
-  },
-];
 function Chart({
   title,
   metric,
@@ -123,110 +101,6 @@ function Chart({
         </ResponsiveContainer>
       </div>
     </section>
-  );
-}
-export function ReportsPage() {
-  const [tab, setTab] = useState("Visão analítica");
-  const [period, setPeriod] = useState("Últimos 7 dias");
-  const [exportType, setExportType] = useState("");
-  return (
-    <>
-      <PageHeading
-        title="Relatórios e BI"
-        description="Transforme os resultados da sua operação em decisões."
-      >
-        <PeriodPicker value={period} onChange={setPeriod} />
-        <Button variant="outline" onClick={() => setExportType("PDF")}>
-          <Download />
-          Exportar PDF
-        </Button>
-        <Button onClick={() => setExportType("Excel")}>
-          <FileSpreadsheet />
-          Exportar Excel
-        </Button>
-      </PageHeading>
-      <TabButtons items={["Visão analítica", "Proof of Play"]} value={tab} onChange={setTab} />
-      {tab === "Visão analítica" ? (
-        <div className="grid gap-5 lg:grid-cols-2">
-          <Chart title="Panfletos distribuídos por dia" metric="panfletos" />
-          <Chart title="Quilômetros rodados" metric="km" color="var(--info)" />
-          <Chart
-            title="Permanência por ponto (horas)"
-            metric="horas"
-            color="var(--warning)"
-            bar
-            data={[
-              { day: "Araucária", horas: 7.6 },
-              { day: "Centro", horas: 6.8 },
-              { day: "Izaac", horas: 7.1 },
-              { day: "Palladium", horas: 5.9 },
-            ]}
-          />
-          <Chart
-            title="Entregas por motoboy"
-            metric="entregas"
-            color="var(--media)"
-            bar
-            data={[
-              { day: "João", entregas: 48 },
-              { day: "Carlos", entregas: 42 },
-              { day: "Pedro", entregas: 36 },
-              { day: "Lucas", entregas: 22 },
-            ]}
-          />
-        </div>
-      ) : (
-        <section className="panel">
-          <div className="panel-head">
-            <h2 className="panel-title">Comprovantes de exibição</h2>
-            <span className="text-xs text-muted-foreground">2.846 exibições hoje</span>
-          </div>
-          <div className="overflow-x-auto">
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th>CAMPANHA</th>
-                  <th>TELA</th>
-                  <th>EXIBIÇÕES</th>
-                  <th>TEMPO TOTAL</th>
-                  <th>VERIFICAÇÃO</th>
-                </tr>
-              </thead>
-              <tbody>
-                {proofRows.map((r) => (
-                  <tr key={r.tv}>
-                    <td>{r.campaign}</td>
-                    <td>{r.tv}</td>
-                    <td className="font-semibold">{r.plays.toLocaleString("pt-BR")}</td>
-                    <td>{r.time}</td>
-                    <td>
-                      <span className="status status-online">
-                        <ShieldCheck className="size-3" />
-                        Verificado • Demo
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
-      )}
-      <DemoModal
-        title={`Exportação ${exportType}`}
-        open={!!exportType}
-        onClose={() => setExportType("")}
-      >
-        <div className="flex items-center gap-3 text-primary">
-          <FileSpreadsheet />
-          <p>Prévia do relatório preparada.</p>
-        </div>
-        <p className="text-sm text-muted-foreground">
-          Esta é uma exportação simulada. Nenhum arquivo {exportType} real foi gerado.
-        </p>
-        <Button onClick={() => setExportType("")}>Concluir</Button>
-      </DemoModal>
-    </>
   );
 }
 const audit = [

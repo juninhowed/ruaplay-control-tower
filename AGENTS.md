@@ -41,3 +41,4 @@ use the editor.
 - Keep simulated telemetry and replay calculations in tracking-data, separate from dispatch positions; the demo clock must not change operational hub assignments.
 - Share tracking preferences, consent and location-access audit in DemoProvider; privacy views must reflect the same session-only policy.
 - Keep leaflet stock, replenishment requests, flyer routes and announcements in the field-ops modules (pure rules in field-ops-data, actions in field-ops-state) exposed through DemoProvider; the dashboard and the agent app must read and change the same records.
+- Keep historical BI facts and aggregation/filter rules in reports-data, separate from live operational records; every report visualization must use the same filtered historical slice so cross-filtering stays consistent.
