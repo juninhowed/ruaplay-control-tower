@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Link, type LinkProps } from "@tanstack/react-router";
 import { ArrowUpRight, ChevronDown, CalendarDays } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -8,48 +9,27 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
+const STATUS_KIND: Record<string, string> = {};
+(
+  [
+    [
+      "online",
+      "Online|Entregue|Aprovada|Aceita|Em dia|Resolvida|Fechado|Presente|Dentro do perímetro|Pago|Recebido|Disponível|Atendida|Concluída|Enviado",
+    ],
+    ["route", "Em rota|Em trânsito|Em coleta|Em transporte|Em campo|Em Rota de Áudio|Em Entrega"],
+    [
+      "pause",
+      "Em pausa|Pendente|Aguardando aceite|Aguardando Aceite|Rascunho|Em análise|A vencer|Atraso|Manutenção Solicitada|Em Manutenção",
+    ],
+    [
+      "alert",
+      "Vencida|Reprovada|Fora do perímetro|Recusada|Divergência|Estoque baixo|Sem resposta|Aberta|Vencido|Falta|Atrasado|Nova",
+    ],
+  ] as const
+).forEach(([kind, values]) => values.split("|").forEach((v) => (STATUS_KIND[v] = kind)));
 export function Status({ value }: { value: string }) {
-  const kind =
-    value === "Online" ||
-    value === "Entregue" ||
-    value === "Aprovada" ||
-    value === "Aceita" ||
-    value === "Entregue" ||
-    value === "Em dia" ||
-    value === "Resolvida" ||
-    value === "Fechado" ||
-    value === "Presente" ||
-    value === "Dentro do perímetro"
-      ? "online"
-      : value === "Em rota" ||
-          value === "Em trânsito" ||
-          value === "Em coleta" ||
-          value === "Em transporte" ||
-          value === "Em campo"
-        ? "route"
-        : value === "Em pausa" ||
-            value === "Pendente" ||
-            value === "Pendente" ||
-            value === "Aguardando aceite" ||
-            value === "Rascunho" ||
-            value === "Em análise" ||
-            value === "A vencer" ||
-            value === "Atraso"
-          ? "pause"
-          : value === "Vencida" ||
-              value === "Reprovada" ||
-              value === "Fora do perímetro" ||
-              value === "Recusada" ||
-              value === "Divergência" ||
-              value === "Estoque baixo" ||
-              value === "Sem resposta" ||
-              value === "Aberta" ||
-              value === "Vencido" ||
-              value === "Falta"
-            ? "alert"
-            : "offline";
   return (
-    <span className={`status status-${kind}`}>
+    <span className={`status status-${STATUS_KIND[value] ?? "offline"}`}>
       <span className="status-dot" />
       {value}
     </span>
@@ -83,15 +63,20 @@ export function KPI({
   change,
   icon,
   warning = false,
+  to,
+  onClick,
 }: {
   label: string;
   value: string;
   change: string;
   icon: ReactNode;
   warning?: boolean;
+  /** Área aberta ao clicar no indicador. */
+  to?: LinkProps["to"];
+  onClick?: () => void;
 }) {
-  return (
-    <div className="panel kpi">
+  const body = (
+    <>
       <div className="flex items-center justify-between gap-2">
         <span className="text-[11px] font-medium text-muted-foreground">{label}</span>
         <span className={warning ? "text-warning" : "text-muted-foreground"}>{icon}</span>
@@ -108,8 +93,22 @@ export function KPI({
           {warning ? "precisam de atenção" : "vs. ontem"}
         </span>
       </div>
-    </div>
+    </>
   );
+  const action = "panel kpi block w-full text-left transition-colors hover:bg-accent";
+  if (to)
+    return (
+      <Link to={to} className={action}>
+        {body}
+      </Link>
+    );
+  if (onClick)
+    return (
+      <button type="button" className={action} onClick={onClick}>
+        {body}
+      </button>
+    );
+  return <div className="panel kpi">{body}</div>;
 }
 export function DemoModal({
   title,
@@ -240,5 +239,50 @@ export function Bars({ rows, unit }: { rows: { label: string; value: number }[];
       ))}
       {!rows.length && <p className="text-xs text-muted-foreground">Sem registros.</p>}
     </div>
+  );
+}
+
+export function DataTable({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
+  return (
+    <div className="overflow-x-auto">
+      <table className="data-table">
+        <thead>
+          <tr>
+            {head.map((h, i) => (
+              <th key={i}>{h}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r, i) => (
+            <tr key={i}>
+              {r.map((c, j) => (
+                <td key={j}>{c}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {!rows.length && <p className="empty-note">Nenhum registro com estes filtros.</p>}
+    </div>
+  );
+}
+export function Panel({
+  title,
+  note,
+  children,
+}: {
+  title: string;
+  note?: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <section className="panel">
+      <div className="panel-head">
+        <h2 className="panel-title">{title}</h2>
+        {note && <span className="text-[10px] text-muted-foreground">{note}</span>}
+      </div>
+      {children}
+    </section>
   );
 }

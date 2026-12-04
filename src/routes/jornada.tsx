@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { AttendancePage } from "@/components/rotamidia/management-pages";
+import { AttendancePage } from "@/components/rotamidia/attendance-page";
 export const Route = createFileRoute("/jornada")({
   head: () => ({
     meta: [

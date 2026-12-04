@@ -32,6 +32,7 @@ import { PoloSelector } from "./polo-selector";
 import { toast } from "sonner";
 import { isLowStock, quickAlerts, stockDivergence } from "./field-ops-data";
 import { usePromoterPositions } from "./fences-panel";
+import { ControlPanels } from "./control-panels";
 export function Overview() {
   const {
     agents,
@@ -132,24 +133,28 @@ export function Overview() {
           label="Agentes ativos"
           value={String(regionalAgents.filter((a) => a.status !== "Offline").length)}
           change="+3"
+          to="/equipe"
           icon={<Users className="size-4" />}
         />
         <KPI
           label={weekly ? "Entregas na semana" : monthly ? "Entregas no mês" : "Entregas hoje"}
           value={weekly ? "391" : monthly ? "1.684" : "148"}
           change="12,4%"
+          to="/despacho"
           icon={<Bike className="size-4" />}
         />
         <KPI
           label="Panfletos distribuídos"
           value={weekly ? "20.100" : monthly ? "84.200" : "8.450"}
           change="18,2%"
+          to="/rotas-panfletagem"
           icon={<Files className="size-4" />}
         />
         <KPI
           label="TVs online"
           value={String(regionalTVs.filter((t) => t.online).length)}
           change="+2"
+          to="/tvs"
           icon={<Monitor className="size-4" />}
         />
         <KPI
@@ -157,6 +162,9 @@ export function Overview() {
           value={String(activeAlerts.length)}
           change={`${activeAlerts.length} prioritários`}
           warning
+          onClick={() =>
+            document.getElementById("alertas-da-operacao")?.scrollIntoView({ behavior: "smooth" })
+          }
           icon={<TriangleAlert className="size-4" />}
         />
       </div>
@@ -208,34 +216,37 @@ export function Overview() {
         ))}
       </div>
       <div className="mb-5 grid gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
-        <section className="panel self-start">
-          <div className="panel-head">
-            <div className="flex items-center gap-2">
-              <MapPin className="size-4 text-primary" />
-              <h2 className="panel-title">Mapa da operação</h2>
-              <span className="ml-1 hidden text-[10px] text-muted-foreground sm:inline">
-                Curitiba e região, PR
+        <div className="min-w-0 space-y-5">
+          <section className="panel">
+            <div className="panel-head">
+              <div className="flex items-center gap-2">
+                <MapPin className="size-4 text-primary" />
+                <h2 className="panel-title">Mapa da operação</h2>
+                <span className="ml-1 hidden text-[10px] text-muted-foreground sm:inline">
+                  Curitiba e região, PR
+                </span>
+              </div>
+              <span className="flex items-center gap-1.5 text-[10px] text-success">
+                <span className="live-dot" />
+                Ao vivo
               </span>
             </div>
-            <span className="flex items-center gap-1.5 text-[10px] text-success">
-              <span className="live-dot" />
-              Ao vivo
-            </span>
-          </div>
-          <OperationMap live agentIds={filteredAgents.map((a) => a.id)} />
-          <div className="flex h-10 items-center justify-between px-4 text-[10px] text-muted-foreground">
-            <span>
-              {selected ? (
-                <span className="text-primary">
-                  {selected.name} • {selected.role} • {selected.status}
-                </span>
-              ) : (
-                `${regionalAgents.length} agentes • ${regionalTVs.filter((t) => t.online).length} TVs online • ${regionalHubs.length} hubs`
-              )}
-            </span>
-            <span className="hidden sm:inline">Última atualização: agora</span>
-          </div>
-        </section>
+            <OperationMap live agentIds={filteredAgents.map((a) => a.id)} />
+            <div className="flex h-10 items-center justify-between px-4 text-[10px] text-muted-foreground">
+              <span>
+                {selected ? (
+                  <span className="text-primary">
+                    {selected.name} • {selected.role} • {selected.status}
+                  </span>
+                ) : (
+                  `${regionalAgents.length} agentes • ${regionalTVs.filter((t) => t.online).length} TVs online • ${regionalHubs.length} hubs`
+                )}
+              </span>
+              <span className="hidden sm:inline">Última atualização: agora</span>
+            </div>
+          </section>
+          <ControlPanels />
+        </div>
         <div className="space-y-5">
           <section className="panel" aria-label="Ações rápidas">
             <div className="panel-head">
@@ -348,7 +359,7 @@ export function Overview() {
         </div>
       </div>
       <div className="grid gap-5 lg:grid-cols-[1.15fr_1fr]">
-        <section className="panel">
+        <section className="panel scroll-mt-20" id="alertas-da-operacao">
           <div className="panel-head">
             <div className="flex items-center gap-2">
               <TriangleAlert className="size-4 text-warning" />

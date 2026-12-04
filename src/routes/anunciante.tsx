@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { AdvertiserPage } from "@/components/rotamidia/insights-pages";
+import { AdvertiserPage } from "@/components/rotamidia/advertiser-page";
 export const Route = createFileRoute("/anunciante")({
   head: () => ({
     meta: [

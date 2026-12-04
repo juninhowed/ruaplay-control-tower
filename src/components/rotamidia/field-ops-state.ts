@@ -47,6 +47,8 @@ export function useFieldOps(deps: {
   setOrders: Dispatch<SetStateAction<NetworkOrder[]>>;
   hubs: Hub[];
   tick: number;
+  /** Motoboys com a moto parada: não recebem pedidos. */
+  blocked: string[];
   notify: (title: string, body: string) => void;
 }) {
   const { tick, hubs } = deps;
@@ -165,7 +167,11 @@ export function useFieldOps(deps: {
     const request = requests.find((r) => r.id === id);
     if (!request || request.status !== "Aprovada") return undefined;
     const origin = request.hubId === CENTRAL_STOCK_HUB ? "fazendinha" : CENTRAL_STOCK_HUB;
-    const courier = findNearestAvailableAgent(deps.agents, origin, hubs);
+    const courier = findNearestAvailableAgent(
+      deps.agents.filter((a) => !deps.blocked.includes(a.name)),
+      origin,
+      hubs,
+    );
     if (!courier) return undefined;
     const a = getHub(origin, hubs);
     const b = getHub(request.hubId, hubs);
@@ -337,7 +343,10 @@ export function useFieldOps(deps: {
     const order = deps.orders.find((o) => o.id === orderId);
     const pickup = order ? getHub(order.originHub, hubs) : undefined;
     if (!order || !pickup || order.status !== "Pendente") return undefined;
-    const ranked = rankCouriers(deps.agents, pickup);
+    const ranked = rankCouriers(
+      deps.agents.filter((a) => !deps.blocked.includes(a.name)),
+      pickup,
+    );
     const courier = (agentId === undefined ? ranked[0] : ranked.find((r) => r.agent.id === agentId))
       ?.agent;
     if (!courier) return undefined;

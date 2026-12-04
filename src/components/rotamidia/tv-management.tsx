@@ -15,6 +15,7 @@ import {
   Trash2,
   Video,
   CheckCircle2,
+  Wrench,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useDemo } from "./demo-state";
@@ -25,6 +26,7 @@ import { toast } from "sonner";
 import { hubs, polos, getHub, matchesPolo } from "./network-data";
 import { PoloSelector } from "./polo-selector";
 import { isValidPairingPin } from "./demo-rules";
+import { TvMaintenanceModal, tvStatus } from "./tv-maintenance";
 type MediaItem = { id: number; name: string; type: string; url: string };
 type Playlist = {
   id: number;
@@ -47,6 +49,7 @@ export function TVManagement() {
   const regionalTVs = tvs.filter((t) => matchesPolo(t.hubId, polo, hubs));
   const [tvName, setTvName] = useState("");
   const [selected, setSelected] = useState<TV | null>(null);
+  const [maintenanceId, setMaintenanceId] = useState<number | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const [media, setMedia] = useState<MediaItem[]>([
     { id: 1, name: "Ofertas Araucária • Mercadão", type: "Vídeo • 10 s", url: videoAsset.url },
@@ -197,6 +200,7 @@ export function TVManagement() {
                 <option>Todas</option>
                 <option>Online</option>
                 <option>Offline</option>
+                <option>Manutenção Solicitada</option>
               </select>
             </div>
           </div>
@@ -218,7 +222,7 @@ export function TVManagement() {
                   .filter(
                     (t) =>
                       t.name.toLowerCase().includes(query.toLowerCase()) &&
-                      (status === "Todas" || (status === "Online" ? t.online : !t.online)),
+                      (status === "Todas" || tvStatus(t) === status),
                   )
                   .map((t) => (
                     <tr key={t.id}>
@@ -236,25 +240,44 @@ export function TVManagement() {
                         </div>
                       </td>
                       <td>
-                        <Status value={t.online ? "Online" : "Offline"} />
+                        <Status value={tvStatus(t)} />
+                        {t.maintenance && (
+                          <span className="mt-1 block text-[10px] text-muted-foreground">
+                            {t.maintenance}
+                          </span>
+                        )}
                       </td>
                       <td className="text-muted-foreground">{t.signal}</td>
                       <td>{t.content}</td>
                       <td>{t.online ? `${t.temp} °C` : "—"}</td>
                       <td>{t.online ? `${t.memory}%` : "—"}</td>
                       <td>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          title={`Detalhes ${t.name}`}
-                          aria-label={`Detalhes ${t.name}`}
-                          onClick={() => {
-                            setSelected(t);
-                            setModal("Detalhes da TV");
-                          }}
-                        >
-                          <MoreHorizontal />
-                        </Button>
+                        <div className="flex items-center justify-end gap-1">
+                          {!t.online && !t.maintenance && (
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              className="text-xs"
+                              aria-label={`Solicitar manutenção de ${t.name}`}
+                              onClick={() => setMaintenanceId(t.id)}
+                            >
+                              <Wrench />
+                              Solicitar Manutenção
+                            </Button>
+                          )}
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            title={`Detalhes ${t.name}`}
+                            aria-label={`Detalhes ${t.name}`}
+                            onClick={() => {
+                              setSelected(t);
+                              setModal("Detalhes da TV");
+                            }}
+                          >
+                            <MoreHorizontal />
+                          </Button>
+                        </div>
                       </td>
                     </tr>
                   ))}
@@ -477,7 +500,7 @@ export function TVManagement() {
         ) : modal === "Detalhes da TV" && selected ? (
           <>
             <h3 className="text-lg font-semibold">{selected.name}</h3>
-            <Status value={selected.online ? "Online" : "Offline"} />
+            <Status value={tvStatus(tvs.find((t) => t.id === selected.id) ?? selected)} />
             <div className="grid grid-cols-2 gap-4 text-xs">
               <p>
                 Localização
@@ -513,6 +536,18 @@ export function TVManagement() {
             />
             <Button variant="outline" onClick={() => toast.success("Reinicialização solicitada")}>
               Reiniciar player
+            </Button>
+            <Button
+              disabled={!!tvs.find((t) => t.id === selected.id)?.maintenance}
+              onClick={() => {
+                setModal("");
+                setMaintenanceId(selected.id);
+              }}
+            >
+              <Wrench />
+              {tvs.find((t) => t.id === selected.id)?.maintenance
+                ? "Manutenção já solicitada"
+                : "Solicitar Manutenção / Equipamento Parado"}
             </Button>
           </>
         ) : editing ? (
@@ -599,6 +634,7 @@ export function TVManagement() {
           </>
         ) : null}
       </DemoModal>
+      <TvMaintenanceModal tvId={maintenanceId} onClose={() => setMaintenanceId(null)} />
     </>
   );
 }

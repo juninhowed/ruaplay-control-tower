@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { CampaignsPage } from "@/components/rotamidia/management-pages";
+import { CampaignsPage } from "@/components/rotamidia/campaigns-page";
 export const Route = createFileRoute("/campanhas")({
   head: () => ({
     meta: [

@@ -1,5 +1,16 @@
 # Ruaplay
 
+- [x] Torre de Controle: três colunas ao vivo abaixo do mapa e indicadores clicáveis.
+- [x] Despacho: seletor Motorádio × Pedido avulso, com aceite/recusa/início simulados.
+- [x] Rastreamento: abas Todos/Motoboys/Promotores, filtro por polo/unidade e cerca no mapa.
+- [x] Equipe: editar agente e Polo/Loja vinculada; Frota: manutenção e bloqueio da moto.
+- [x] TVs: solicitar manutenção gera ocorrência e alerta na Torre.
+- [x] Campanhas: nova campanha, novo cliente e contrato com anexo; Portal do Anunciante com pedidos e mensagens.
+- [x] Financeiro: contas a pagar e a receber com resumo recalculado.
+- [x] Jornada: filtros, ajuste manual de ponto e envio para Contas a Pagar.
+- [x] Ocorrências: filtro por origem, origem/agente/equipamento/imagem/status no cadastro e botão Simular Alerta.
+
+
 - [x] Cercas compartilhadas e unificadas ao fluxo de Rotas de Panfletagem (escolher ou desenhar na nova rota).
 - [x] Aceite com prazo de 15 min e convite automático ao 1º reserva; lista de reservas por prioridade.
 - [x] Despacho automático de material ao publicar rota, com tag de abastecimento e prazo 30 min antes.

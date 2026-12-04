@@ -17,6 +17,9 @@ import {
   Files,
   Download,
   PenTool,
+  ChevronDown,
+  Radio,
+  Package,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageHeading, Status, DemoModal, TabButtons } from "./shared";
@@ -36,243 +39,14 @@ import {
   rankCouriers,
 } from "./network-data";
 import { useRoadRoute } from "./road-route";
-import { isExpiredLicense } from "./demo-rules";
-export function TeamPage() {
-  const { agents, setAgents, setSelectedAgent } = useDemo();
-  const [tab, setTab] = useState("Equipe");
-  const [query, setQuery] = useState("");
-  const [role, setRole] = useState("Todos");
-  const [open, setOpen] = useState(false);
-  const [name, setName] = useState("");
-  const [newRole, setNewRole] = useState<"Motoboy" | "Promotor">("Motoboy");
-  return (
-    <>
-      <PageHeading
-        title="Equipe e Frota"
-        description="Pessoas, documentos e escalas que movem sua operação."
-      >
-        <Button onClick={() => setOpen(true)}>
-          <Plus />
-          Cadastrar agente
-        </Button>
-      </PageHeading>
-      <TabButtons items={["Equipe", "Escala semanal"]} value={tab} onChange={setTab} />
-      {tab === "Equipe" ? (
-        <section className="panel">
-          <div className="panel-head">
-            <h2 className="panel-title">
-              Agentes cadastrados <span className="text-muted-foreground">{agents.length}</span>
-            </h2>
-            <div className="flex gap-2">
-              <input
-                aria-label="Buscar agente"
-                placeholder="Buscar agente..."
-                className="max-w-44 text-xs"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-              />
-              <select
-                aria-label="Filtrar função"
-                className="max-w-32 text-xs"
-                value={role}
-                onChange={(e) => setRole(e.target.value)}
-              >
-                <option>Todos</option>
-                <option>Motoboy</option>
-                <option>Promotor</option>
-              </select>
-            </div>
-          </div>
-          <div className="overflow-x-auto">
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th>AGENTE</th>
-                  <th>FUNÇÃO</th>
-                  <th>STATUS</th>
-                  <th>TURNO</th>
-                  <th>VALIDADE CNH</th>
-                  <th />
-                </tr>
-              </thead>
-              <tbody>
-                {agents
-                  .filter(
-                    (a) =>
-                      a.name.toLowerCase().includes(query.toLowerCase()) &&
-                      (role === "Todos" || a.role === role),
-                  )
-                  .map((a) => (
-                    <tr key={a.id}>
-                      <td>
-                        <div className="flex items-center gap-3">
-                          <img src={a.photo} alt={a.name} className="avatar" />
-                          <span className="font-medium">{a.name}</span>
-                        </div>
-                      </td>
-                      <td>{a.role}</td>
-                      <td>
-                        <Status value={a.status} />
-                      </td>
-                      <td>{a.shift}</td>
-                      <td>
-                        {isExpiredLicense(a.cnh) ? (
-                          <span className="status status-alert">{a.cnh} • Vencida</span>
-                        ) : (
-                          a.cnh
-                        )}
-                      </td>
-                      <td>
-                        <Button asChild variant="ghost" className="text-xs text-primary">
-                          <Link to="/" onClick={() => setSelectedAgent(a.id)}>
-                            <MapPin />
-                            Ver no mapa
-                          </Link>
-                        </Button>
-                      </td>
-                    </tr>
-                  ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
-      ) : (
-        <div className="panel overflow-x-auto">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>AGENTE</th>
-                {["Seg 23", "Ter 24", "Qua 25", "Qui 26", "Sex 27", "Sáb 28", "Dom 29"].map((d) => (
-                  <th key={d}>{d}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {agents.map((a) => (
-                <tr key={a.id}>
-                  <td>{a.name}</td>
-                  {Array.from({ length: 7 }, (_, i) => (
-                    <td key={i}>
-                      {i < 5 ? (
-                        <span className="status status-online">{a.shift}</span>
-                      ) : (
-                        <span className="text-muted-foreground">Folga</span>
-                      )}
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-      <DemoModal title="Cadastrar agente" open={open} onClose={() => setOpen(false)}>
-        <form
-          className="grid gap-4"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (!name.trim()) return;
-            const form = new FormData(e.currentTarget);
-            const license = String(form.get("cnh") ?? "2027-08-20")
-              .split("-")
-              .reverse()
-              .join("/");
-            const photo = agents[0]?.photo ?? fieldPhoto;
-            setAgents([
-              ...agents,
-              {
-                id: Date.now(),
-                name,
-                role: newRole,
-                status: "Offline",
-                shift: "08:00 – 17:00",
-                cnh: newRole === "Promotor" ? "Não se aplica" : license,
-                photo,
-                x: 400,
-                y: 200,
-              },
-            ]);
-            setOpen(false);
-            setName("");
-            toast.success("Agente cadastrado");
-          }}
-        >
-          <label>
-            Nome completo
-            <input
-              required
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Nome do agente"
-            />
-          </label>
-          <div className="grid grid-cols-2 gap-3">
-            <label>
-              E-mail
-              <input type="email" placeholder="agente@exemplo.com" />
-            </label>
-            <label>
-              Telefone
-              <input type="tel" placeholder="(11) 99999-0000" />
-            </label>
-          </div>
-          <div className="grid grid-cols-2 gap-3">
-            <label>
-              Função
-              <select
-                value={newRole}
-                onChange={(e) => setNewRole(e.target.value === "Motoboy" ? "Motoboy" : "Promotor")}
-              >
-                <option>Motoboy</option>
-                <option>Promotor</option>
-              </select>
-            </label>
-            <label>
-              Tipo de vínculo
-              <select>
-                <option>CLT</option>
-                <option>Autônomo</option>
-                <option>PJ</option>
-              </select>
-            </label>
-          </div>
-          <div className="grid grid-cols-2 gap-3">
-            <label>
-              CPF
-              <input placeholder="000.000.000-00" />
-            </label>
-            <label>
-              Documento
-              <input type="file" accept="image/*,.pdf" className="text-[10px]" />
-            </label>
-          </div>
-          {newRole === "Motoboy" && (
-            <>
-              <div className="grid grid-cols-2 gap-3">
-                <label>
-                  Veículo
-                  <input placeholder="Honda CG 160" />
-                </label>
-                <label>
-                  Placa
-                  <input placeholder="ABC1D23" />
-                </label>
-              </div>
-              <label>
-                Validade da CNH
-                <input name="cnh" type="date" defaultValue="2027-08-20" />
-              </label>
-            </>
-          )}
-          <Button type="submit">
-            <CheckCircle2 />
-            Cadastrar agente
-          </Button>
-        </form>
-      </DemoModal>
-    </>
-  );
-}
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { blockedRiders } from "./backoffice-data";
+import { RadioRouteCard, RadioRouteModal, routeKm } from "./radio-routes";
 export function DispatchPage() {
   const {
     orders,
@@ -282,9 +56,13 @@ export function DispatchPage() {
     selectedHub,
     setSelectedHub,
     dispatchOrder,
+    radioRoutes,
+    bikes,
     networkHubs: hubs,
   } = useDemo();
   const [selected, setSelected] = useState<number | null>(null);
+  const [radioOpen, setRadioOpen] = useState(false);
+  const [radioId, setRadioId] = useState<number | null>(null);
   const [open, setOpen] = useState(false);
   const [origin, setOrigin] = useState("araucaria");
   const [destination, setDestination] = useState("capela");
@@ -294,13 +72,27 @@ export function DispatchPage() {
   const filtered = orders.filter(
     (o) =>
       (matchesPolo(o.originHub, polo, hubs) || matchesPolo(o.destinationHub, polo, hubs)) &&
+      kind !== "Motorádio" &&
       (kind === "Todos" || (kind === "Abastecimento") === !!o.kind) &&
       (status === "Todos" || o.status === status),
   );
+  const radioShown = radioRoutes.filter(
+    (r) =>
+      (kind === "Todos" || kind === "Motorádio") &&
+      status === "Todos" &&
+      (polo === "todos" || r.poloId === polo),
+  );
+  const radio = radioShown.find((r) => r.id === radioId);
+  const blocked = blockedRiders(bikes);
   const current = filtered.find((o) => o.id === selected) ?? filtered[0];
   const ends = current ? orderEndpoints(current, hubs) : undefined;
   const road = useRoadRoute(ends?.from, ends?.to);
-  const couriers = ends ? rankCouriers(agents, ends.from) : [];
+  const couriers = ends
+    ? rankCouriers(
+        agents.filter((a) => !blocked.includes(a.name)),
+        ends.from,
+      )
+    : [];
   function dispatch(agentId?: number) {
     if (!current) return;
     const courier = dispatchOrder(current.id, agentId);
@@ -314,11 +106,42 @@ export function DispatchPage() {
         title="Roteirização e Despacho"
         description="Motorádio: pedidos avulsos entre unidades e abastecimento das rotas de panfletagem."
       >
-        <Button variant="outline" onClick={() => setOpen(true)}>
-          <Plus />
-          Novo pedido
-        </Button>
-        <Button disabled={!current || current.status !== "Pendente"} onClick={() => dispatch()}>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="outline">
+              <Plus />
+              Novo pedido
+              <ChevronDown />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-80">
+            <DropdownMenuItem
+              className="items-start gap-3 py-3"
+              onSelect={() => setRadioOpen(true)}
+            >
+              <Radio className="mt-0.5 text-media" />
+              <span>
+                <span className="block text-xs font-semibold">Nova Rota de Motorádio</span>
+                <span className="mt-1 block text-[10px] text-muted-foreground">
+                  Propaganda volante com spot de áudio e trajeto no mapa.
+                </span>
+              </span>
+            </DropdownMenuItem>
+            <DropdownMenuItem className="items-start gap-3 py-3" onSelect={() => setOpen(true)}>
+              <Package className="mt-0.5 text-primary" />
+              <span>
+                <span className="block text-xs font-semibold">Pedido Avulso / Abastecimento</span>
+                <span className="mt-1 block text-[10px] text-muted-foreground">
+                  Coleta e entrega entre unidades e pontos de panfletagem.
+                </span>
+              </span>
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+        <Button
+          disabled={!!radio || !current || current.status !== "Pendente"}
+          onClick={() => dispatch()}
+        >
           <Send />
           Despachar para o mais próximo
         </Button>
@@ -332,6 +155,7 @@ export function DispatchPage() {
           onChange={(e) => setKind(e.target.value)}
         >
           <option>Todos</option>
+          <option>Motorádio</option>
           <option value="Abastecimento">Abastecimento Panfletagem</option>
           <option value="Avulsos">Pedidos avulsos</option>
         </select>
@@ -354,12 +178,21 @@ export function DispatchPage() {
       <div className="grid gap-5 lg:grid-cols-[350px_minmax(0,1fr)]">
         <section>
           <h2 className="mb-3 text-sm font-semibold">
-            Fila de pedidos <span className="text-muted-foreground">{filtered.length}</span>
+            Fila de rotas e pedidos{" "}
+            <span className="text-muted-foreground">{filtered.length + radioShown.length}</span>
           </h2>
           <div className="space-y-3">
+            {radioShown.map((r) => (
+              <RadioRouteCard
+                key={`radio-${r.id}`}
+                route={r}
+                selected={radio?.id === r.id}
+                onSelect={() => setRadioId(r.id)}
+              />
+            ))}
             {filtered.map((o) => (
               <article
-                className={`panel p-4 ${current?.id === o.id ? "ring-1 ring-primary" : ""}`}
+                className={`panel p-4 ${!radio && current?.id === o.id ? "ring-1 ring-primary" : ""}`}
                 key={o.id}
               >
                 <div className="mb-2 flex items-center justify-between">
@@ -397,26 +230,50 @@ export function DispatchPage() {
                 <Button
                   variant="outline"
                   className="w-full text-xs"
-                  onClick={() => setSelected(o.id)}
+                  onClick={() => {
+                    setSelected(o.id);
+                    setRadioId(null);
+                  }}
                 >
                   <MapPin />
                   Ver rota
                 </Button>
               </article>
             ))}
-            {!filtered.length && <p className="empty-note">Nenhum pedido com estes filtros.</p>}
+            {!filtered.length && !radioShown.length && (
+              <p className="empty-note">Nenhuma rota ou pedido com estes filtros.</p>
+            )}
           </div>
         </section>
         <section className="min-w-0 self-start">
           <div className="panel">
             <div className="panel-head">
-              <h2 className="panel-title">Trajeto do pedido</h2>
+              <h2 className="panel-title">
+                {radio ? "Trajeto da rota de Motorádio" : "Trajeto do pedido"}
+              </h2>
               <span className="text-xs text-primary">
-                {current ? `#${current.id}` : "Rede Mercadão"}
+                {radio ? `#${radio.id}` : current ? `#${current.id}` : "Rede Mercadão"}
               </span>
             </div>
-            <OperationMap route orderId={current?.id ?? 0} />
-            {current && (
+            {radio ? (
+              <OperationMap key="radio" pins={radio.waypoints} />
+            ) : (
+              <OperationMap key="pedido" route orderId={current?.id ?? 0} />
+            )}
+            {radio && (
+              <div className="flex flex-wrap items-center justify-between gap-2 p-4 text-xs">
+                <span>
+                  {radio.name} • {radio.waypoints.length} pontos de passagem • {radio.courier}
+                </span>
+                <span className="font-medium">
+                  {formatKm(routeKm(radio.waypoints))}
+                  <span className="ml-2 font-normal text-muted-foreground">
+                    {radio.start}–{radio.end}
+                  </span>
+                </span>
+              </div>
+            )}
+            {!radio && current && (
               <>
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b p-4 text-xs">
                   <span>
@@ -450,67 +307,73 @@ export function DispatchPage() {
               </>
             )}
           </div>
-          <div className="panel mt-5">
-            <div className="panel-head">
-              <h2 className="panel-title">Motoboys online por proximidade da coleta</h2>
-              <span className="text-[10px] text-muted-foreground">
-                {couriers.length} disponíveis
-              </span>
-            </div>
-            {couriers.map(({ agent, km }, i) => (
-              <div
-                key={agent.id}
-                className="flex items-center gap-3 border-b px-5 py-3 last:border-0"
-              >
-                <img src={agent.photo} alt={agent.name} className="avatar" />
-                <div className="min-w-0 flex-1">
-                  <p className="text-xs font-semibold">
-                    {agent.name}
-                    {i === 0 && <span className="ml-2 status status-online">Mais próximo</span>}
-                  </p>
-                  <p className="mt-1 text-[10px] text-muted-foreground">
-                    {formatKm(km)} do ponto de coleta
-                  </p>
-                </div>
-                <Button
-                  size="sm"
-                  variant={i === 0 ? "default" : "outline"}
-                  disabled={current?.status !== "Pendente"}
-                  onClick={() => dispatch(agent.id)}
-                >
-                  Despachar
-                </Button>
-              </div>
-            ))}
-            {!couriers.length && <p className="empty-note">Nenhum motoboy online disponível.</p>}
-          </div>
-          <div className="mt-5 border-y py-5">
-            <h3 className="mb-3 text-sm font-semibold">Unidades do pedido</h3>
-            {[current?.originHub, current?.destinationHub].map((id, i) => {
-              const h = getHub(id, hubs);
-              return h ? (
-                <Button
-                  key={i}
-                  variant="ghost"
-                  className="h-auto w-full justify-start whitespace-normal py-3 text-left"
-                  onClick={() => setSelectedHub(h.id)}
-                >
-                  <MapPin />
-                  <span>
-                    <span className="block text-xs font-semibold">{h.name}</span>
-                    <span className="mt-1 block text-[10px] font-normal text-muted-foreground">
-                      {h.operation}
-                    </span>
+          {!radio && (
+            <>
+              <div className="panel mt-5">
+                <div className="panel-head">
+                  <h2 className="panel-title">Motoboys online por proximidade da coleta</h2>
+                  <span className="text-[10px] text-muted-foreground">
+                    {couriers.length} disponíveis
                   </span>
-                </Button>
-              ) : null;
-            })}
-          </div>
+                </div>
+                {couriers.map(({ agent, km }, i) => (
+                  <div
+                    key={agent.id}
+                    className="flex items-center gap-3 border-b px-5 py-3 last:border-0"
+                  >
+                    <img src={agent.photo} alt={agent.name} className="avatar" />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-xs font-semibold">
+                        {agent.name}
+                        {i === 0 && <span className="ml-2 status status-online">Mais próximo</span>}
+                      </p>
+                      <p className="mt-1 text-[10px] text-muted-foreground">
+                        {formatKm(km)} do ponto de coleta
+                      </p>
+                    </div>
+                    <Button
+                      size="sm"
+                      variant={i === 0 ? "default" : "outline"}
+                      disabled={!!radio || current?.status !== "Pendente"}
+                      onClick={() => dispatch(agent.id)}
+                    >
+                      Despachar
+                    </Button>
+                  </div>
+                ))}
+                {!couriers.length && (
+                  <p className="empty-note">Nenhum motoboy online disponível.</p>
+                )}
+              </div>
+              <div className="mt-5 border-y py-5">
+                <h3 className="mb-3 text-sm font-semibold">Unidades do pedido</h3>
+                {[current?.originHub, current?.destinationHub].map((id, i) => {
+                  const h = getHub(id, hubs);
+                  return h ? (
+                    <Button
+                      key={i}
+                      variant="ghost"
+                      className="h-auto w-full justify-start whitespace-normal py-3 text-left"
+                      onClick={() => setSelectedHub(h.id)}
+                    >
+                      <MapPin />
+                      <span>
+                        <span className="block text-xs font-semibold">{h.name}</span>
+                        <span className="mt-1 block text-[10px] font-normal text-muted-foreground">
+                          {h.operation}
+                        </span>
+                      </span>
+                    </Button>
+                  ) : null;
+                })}
+              </div>
+            </>
+          )}
         </section>
       </div>
       <DemoModal
-        title="Novo pedido entre unidades"
-        description="Pedido avulso de coleta e entrega."
+        title="Pedido Avulso / Abastecimento"
+        description="Coleta e entrega entre unidades e pontos de panfletagem."
         open={open}
         onClose={() => setOpen(false)}
       >
@@ -571,6 +434,7 @@ export function DispatchPage() {
             ]);
             setOpen(false);
             setSelected(id);
+            setRadioId(null);
             setKind("Todos");
             setStatus("Todos");
             toast.success(`Pedido #${id} criado`);
@@ -579,6 +443,15 @@ export function DispatchPage() {
           Criar pedido
         </Button>
       </DemoModal>
+      <RadioRouteModal
+        open={radioOpen}
+        onClose={() => setRadioOpen(false)}
+        onCreated={(id) => {
+          setRadioId(id);
+          setKind("Todos");
+          setStatus("Todos");
+        }}
+      />
       <DemoModal
         title={getHub(selectedHub ?? undefined, hubs)?.name ?? "Unidade"}
         description={getHub(selectedHub ?? undefined, hubs)?.city ?? ""}

@@ -21,7 +21,9 @@ import {
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { useDemo } from "./demo-state";
-import { PageHeading, Status } from "./shared";
+import { PageHeading, Status, TabButtons } from "./shared";
+import { PoloSelector } from "./polo-selector";
+import { getHub, matchesPolo } from "./network-data";
 import { OperationMap } from "./operation-map";
 import {
   historyFor,
@@ -34,15 +36,41 @@ import {
 import { toast } from "sonner";
 
 export function TrackingHistoryPage() {
-  const { agents, selectedAgent, consultLocation } = useDemo();
+  const {
+    agents,
+    selectedAgent,
+    consultLocation,
+    polo,
+    fences,
+    radioRoutes,
+    networkHubs: hubs,
+  } = useDemo();
   const [agentId, setAgentId] = useState(selectedAgent ?? agents[0]?.id ?? 1);
+  const [group, setGroup] = useState("Todos");
+  const [unit, setUnit] = useState("todas");
+  const units = hubs.filter((h) => polo === "todos" || h.polo === polo);
+  const listed = agents.filter(
+    (a) =>
+      (group === "Todos" || a.role === (group === "Motoboys" ? "Motoboy" : "Promotor")) &&
+      matchesPolo(a.hubId, polo, hubs) &&
+      (unit === "todas" || a.hubId === unit),
+  );
   const [date, setDate] = useState("2026-11-26");
   const [progress, setProgress] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);
   const [compare, setCompare] = useState(true);
   const [stop, setStop] = useState(-1);
-  const agent = agents.find((a) => a.id === agentId);
+  const agent = listed.find((a) => a.id === agentId) ?? listed[0];
+  const promoter = agent?.role === "Promotor";
+  // Promotor: cerca virtual em que atua. Motoboy: rota de áudio em andamento, se houver.
+  const fence = promoter
+    ? (fences.find((f) => f.promoter === agent?.name) ??
+      fences.find((f) => f.hubId === agent?.hubId))
+    : undefined;
+  const audio = promoter
+    ? undefined
+    : radioRoutes.find((r) => r.courier === agent?.name && r.status === "Em Rota de Áudio");
   const points = agent ? historyFor(agent, date) : [];
   const summary = summarizeTrack(points);
   const position = positionAt(points, progress);
@@ -73,218 +101,276 @@ export function TrackingHistoryPage() {
           Histórico de trajetos
         </span>
       </PageHeading>
-      <div className="mb-6 flex flex-wrap items-end gap-4">
-        <label className="w-full sm:w-64">
-          Agente
-          <select
-            aria-label="Agente do histórico"
-            value={agentId}
-            onChange={(e) => {
-              const id = Number(e.target.value);
-              setAgentId(id);
-              consultLocation(id);
+      <TabButtons
+        items={["Todos", "Motoboys", "Promotores"]}
+        value={group}
+        onChange={(g) => {
+          setGroup(g);
+          reset();
+        }}
+      />
+      <div className="mb-4 flex flex-wrap items-center gap-3">
+        <PoloSelector />
+        <select
+          aria-label="Filtrar unidade"
+          className="w-auto text-xs"
+          value={units.some((h) => h.id === unit) ? unit : "todas"}
+          onChange={(e) => {
+            setUnit(e.target.value);
+            reset();
+          }}
+        >
+          <option value="todas">Todas as unidades</option>
+          {units.map((h) => (
+            <option key={h.id} value={h.id}>
+              {h.name}
+            </option>
+          ))}
+        </select>
+        <span className="ml-auto text-[11px] text-muted-foreground">
+          {listed.length} {listed.length === 1 ? "agente" : "agentes"}
+        </span>
+      </div>
+      <div
+        className="mb-6 grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-6"
+        role="list"
+        aria-label="Agentes rastreados"
+      >
+        {listed.map((a) => (
+          <Button
+            key={a.id}
+            role="listitem"
+            variant="outline"
+            aria-pressed={agent?.id === a.id}
+            className={`h-auto justify-start gap-2 p-2.5 text-left ${agent?.id === a.id ? "border-primary bg-accent" : ""}`}
+            onClick={() => {
+              setAgentId(a.id);
+              consultLocation(a.id);
               reset();
             }}
           >
-            {agents.map((a) => (
-              <option key={a.id} value={a.id}>
-                {a.name} • {a.role}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Data
-          <input
-            aria-label="Data do trajeto"
-            required
-            type="date"
-            max="2026-11-26"
-            value={date}
-            onChange={(e) => {
-              if (e.target.value) {
-                setDate(e.target.value);
-                reset();
-              }
-            }}
-          />
-        </label>
-        {agent?.role === "Motoboy" && (
-          <label className="mb-3 flex items-center gap-2">
-            <Switch
-              checked={compare}
-              onCheckedChange={setCompare}
-              aria-label="Comparar rota prevista"
-            />
-            Rota prevista × realizada
-          </label>
-        )}
-      </div>
-      <div className="mb-6 grid grid-cols-2 gap-4 border-y py-5 lg:grid-cols-5">
-        {[
-          [Route, "Quilômetros rodados", `${summary.km.toFixed(1).replace(".", ",")} km`],
-          [Clock, "Em movimento", `${summary.moving} min`],
-          [Pause, "Tempo parado", `${summary.stopped} min`],
-          [MapPin, "Paradas", summary.stops],
-          [Gauge, "Velocidade máxima", `${summary.maxSpeed} km/h`],
-        ].map(([Icon, label, value]) => {
-          const MetricIcon = Icon as typeof Route;
-          return (
-            <div key={String(label)}>
-              <p className="mb-2 flex items-center gap-2 text-xs text-muted-foreground">
-                <MetricIcon className="size-4" />
-                {String(label)}
-              </p>
-              <strong className="text-xl font-semibold">{String(value)}</strong>
-            </div>
-          );
-        })}
-      </div>
-      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_290px]">
-        <section className="panel min-w-0">
-          <div className="panel-head">
-            <div className="flex items-center gap-3">
-              <img src={agent?.photo} alt={agent?.name} className="avatar" />
-              <div>
-                <h2 className="panel-title">{agent?.name}</h2>
-                <p className="mt-1 text-[10px] text-muted-foreground">
-                  {date.split("-").reverse().join("/")} • Curitiba e região
-                </p>
-              </div>
-            </div>
-            <Status value={agent?.status ?? "Offline"} />
-          </div>
-          <OperationMap
-            track={points}
-            planned={agent?.role === "Motoboy" && compare ? planned : []}
-            replayPosition={position}
-            hideAgents
-            selectedStop={stop}
-            onStop={(i) => {
-              setStop(i);
-              setProgress((i / Math.max(1, points.length - 1)) * 100);
-              setPlaying(false);
-            }}
-          />
-          <div className="flex flex-wrap items-center gap-4 border-t px-5 py-3 text-[11px]">
-            <span className="flex items-center gap-2 text-primary">
-              <Route className="size-3.5" />
-              Realizada
+            <img src={a.photo} alt="" className="avatar" />
+            <span className="min-w-0">
+              <span className="block truncate text-[11px] font-semibold">{a.name}</span>
+              <span className="mt-0.5 block truncate text-[10px] font-normal text-muted-foreground">
+                {a.role} • {getHub(a.hubId, hubs)?.name ?? "Sem loja"}
+              </span>
             </span>
-            {agent?.role === "Motoboy" && compare && (
-              <>
-                <span className="text-info">- - Prevista</span>
-                <span className="text-warning">
-                  Desvio: +
-                  {Math.max(0, summary.km - plannedKm)
-                    .toFixed(1)
-                    .replace(".", ",")}{" "}
-                  km
-                </span>
-              </>
+          </Button>
+        ))}
+      </div>
+      {!agent && <p className="empty-note panel">Nenhum motoboy ou promotor com estes filtros.</p>}
+      {agent && (
+        <>
+          <div className="mb-6 flex flex-wrap items-end gap-4">
+            <label>
+              Data
+              <input
+                aria-label="Data do trajeto"
+                required
+                type="date"
+                max="2026-11-26"
+                value={date}
+                onChange={(e) => {
+                  if (e.target.value) {
+                    setDate(e.target.value);
+                    reset();
+                  }
+                }}
+              />
+            </label>
+            {agent?.role === "Motoboy" && (
+              <label className="mb-3 flex items-center gap-2">
+                <Switch
+                  checked={compare}
+                  onCheckedChange={setCompare}
+                  aria-label="Comparar rota prevista"
+                />
+                Rota prevista × realizada
+              </label>
             )}
           </div>
-          <div className="border-t p-4">
-            <div className="mb-3 flex flex-wrap items-center gap-2">
-              <Button
-                size="icon"
-                aria-label={playing ? "Pausar replay" : "Reproduzir trajeto"}
-                title={playing ? "Pausar replay" : "Reproduzir trajeto"}
-                onClick={() => {
-                  if (progress === 100) setProgress(0);
-                  setPlaying(!playing);
-                }}
-              >
-                {playing ? <Pause /> : <Play />}
-              </Button>
-              <Button
-                variant="outline"
-                size="icon"
-                aria-label="Reiniciar replay"
-                title="Reiniciar replay"
-                onClick={reset}
-              >
-                <RotateCcw />
-              </Button>
-              <span className="mx-2 font-mono text-sm" aria-label="Horário do replay">
-                {timeLabel(position.minute)}
-              </span>
-              <div className="ml-auto flex gap-1">
-                {[1, 2, 4].map((s) => (
-                  <Button
-                    key={s}
-                    size="sm"
-                    variant={speed === s ? "secondary" : "ghost"}
-                    aria-pressed={speed === s}
-                    onClick={() => setSpeed(s)}
-                  >
-                    {s}x
-                  </Button>
-                ))}
-              </div>
-            </div>
-            <input
-              className="h-6 p-0 accent-primary"
-              type="range"
-              min="0"
-              max="100"
-              step="0.1"
-              aria-label="Progresso do replay"
-              value={progress}
-              onChange={(e) => {
-                setProgress(Number(e.target.value));
-                setPlaying(false);
-              }}
-            />
-            <div className="flex justify-between text-[10px] text-muted-foreground">
-              <span>08:00 • Saída</span>
-              <span>{Math.round(progress)}% do trajeto</span>
-              <span>09:35 • Retorno</span>
-            </div>
+          <div className="mb-6 grid grid-cols-2 gap-4 border-y py-5 lg:grid-cols-5">
+            {[
+              [Route, "Quilômetros rodados", `${summary.km.toFixed(1).replace(".", ",")} km`],
+              [Clock, "Em movimento", `${summary.moving} min`],
+              [Pause, "Tempo parado", `${summary.stopped} min`],
+              [MapPin, "Paradas", summary.stops],
+              [Gauge, "Velocidade máxima", `${summary.maxSpeed} km/h`],
+            ].map(([Icon, label, value]) => {
+              const MetricIcon = Icon as typeof Route;
+              return (
+                <div key={String(label)}>
+                  <p className="mb-2 flex items-center gap-2 text-xs text-muted-foreground">
+                    <MetricIcon className="size-4" />
+                    {String(label)}
+                  </p>
+                  <strong className="text-xl font-semibold">{String(value)}</strong>
+                </div>
+              );
+            })}
           </div>
-        </section>
-        <section className="min-w-0">
-          <h2 className="mb-4 text-sm font-semibold">
-            Pontos de parada <span className="text-muted-foreground">{summary.stops}</span>
-          </h2>
-          <div className="space-y-3">
-            {points.map(
-              (p, i) =>
-                p.stopMinutes > 0 && (
+          <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_290px]">
+            <section className="panel min-w-0">
+              <div className="panel-head">
+                <div className="flex items-center gap-3">
+                  <img src={agent?.photo} alt={agent?.name} className="avatar" />
+                  <div>
+                    <h2 className="panel-title">{agent?.name}</h2>
+                    <p className="mt-1 text-[10px] text-muted-foreground">
+                      {date.split("-").reverse().join("/")} • Curitiba e região
+                    </p>
+                  </div>
+                </div>
+                <Status value={agent?.status ?? "Offline"} />
+              </div>
+              <OperationMap
+                track={points}
+                planned={agent?.role === "Motoboy" && compare ? planned : []}
+                replayPosition={position}
+                {...(fence ? { fenceIds: [fence.id] } : {})}
+                {...(audio ? { pins: audio.waypoints } : {})}
+                hideAgents
+                selectedStop={stop}
+                onStop={(i) => {
+                  setStop(i);
+                  setProgress((i / Math.max(1, points.length - 1)) * 100);
+                  setPlaying(false);
+                }}
+              />
+              <div className="flex flex-wrap items-center gap-4 border-t px-5 py-3 text-[11px]">
+                <span className="flex items-center gap-2 text-primary">
+                  <Route className="size-3.5" />
+                  {promoter ? "Deslocamento no ponto" : "Realizada"}
+                </span>
+                {fence && (
+                  <span className="flex items-center gap-2">
+                    <ShieldCheck className="size-3.5 text-success" />
+                    Cerca virtual: {fence.name} • tolerância de {fence.tolerance} m
+                  </span>
+                )}
+                {audio && (
+                  <span className="text-media">
+                    Rota de áudio #{audio.id} • {audio.waypoints.length} pontos de passagem
+                  </span>
+                )}
+                {agent?.role === "Motoboy" && compare && (
+                  <>
+                    <span className="text-info">- - Prevista</span>
+                    <span className="text-warning">
+                      Desvio: +
+                      {Math.max(0, summary.km - plannedKm)
+                        .toFixed(1)
+                        .replace(".", ",")}{" "}
+                      km
+                    </span>
+                  </>
+                )}
+              </div>
+              <div className="border-t p-4">
+                <div className="mb-3 flex flex-wrap items-center gap-2">
                   <Button
-                    key={i}
-                    variant="outline"
-                    className={`h-auto w-full justify-start gap-3 whitespace-normal p-4 text-left ${stop === i ? "border-primary bg-accent" : ""}`}
+                    size="icon"
+                    aria-label={playing ? "Pausar replay" : "Reproduzir trajeto"}
+                    title={playing ? "Pausar replay" : "Reproduzir trajeto"}
                     onClick={() => {
-                      setStop(i);
-                      setProgress((i / (points.length - 1)) * 100);
-                      setPlaying(false);
+                      if (progress === 100) setProgress(0);
+                      setPlaying(!playing);
                     }}
                   >
-                    <MapPin className="size-4 shrink-0 text-primary" />
-                    <span className="min-w-0">
-                      <strong className="block text-xs">
-                        {timeLabel(p.minute)} • {p.stopMinutes} min parado
-                      </strong>
-                      <span className="mt-2 block text-[10px] font-normal leading-relaxed text-muted-foreground">
-                        {p.street}
-                      </span>
-                    </span>
+                    {playing ? <Pause /> : <Play />}
                   </Button>
-                ),
-            )}
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    aria-label="Reiniciar replay"
+                    title="Reiniciar replay"
+                    onClick={reset}
+                  >
+                    <RotateCcw />
+                  </Button>
+                  <span className="mx-2 font-mono text-sm" aria-label="Horário do replay">
+                    {timeLabel(position.minute)}
+                  </span>
+                  <div className="ml-auto flex gap-1">
+                    {[1, 2, 4].map((s) => (
+                      <Button
+                        key={s}
+                        size="sm"
+                        variant={speed === s ? "secondary" : "ghost"}
+                        aria-pressed={speed === s}
+                        onClick={() => setSpeed(s)}
+                      >
+                        {s}x
+                      </Button>
+                    ))}
+                  </div>
+                </div>
+                <input
+                  className="h-6 p-0 accent-primary"
+                  type="range"
+                  min="0"
+                  max="100"
+                  step="0.1"
+                  aria-label="Progresso do replay"
+                  value={progress}
+                  onChange={(e) => {
+                    setProgress(Number(e.target.value));
+                    setPlaying(false);
+                  }}
+                />
+                <div className="flex justify-between text-[10px] text-muted-foreground">
+                  <span>08:00 • Saída</span>
+                  <span>{Math.round(progress)}% do trajeto</span>
+                  <span>09:35 • Retorno</span>
+                </div>
+              </div>
+            </section>
+            <section className="min-w-0">
+              <h2 className="mb-4 text-sm font-semibold">
+                {promoter ? "Pontos de passagem" : "Pontos de parada"}{" "}
+                <span className="text-muted-foreground">{summary.stops}</span>
+              </h2>
+              <div className="space-y-3">
+                {points.map(
+                  (p, i) =>
+                    p.stopMinutes > 0 && (
+                      <Button
+                        key={i}
+                        variant="outline"
+                        className={`h-auto w-full justify-start gap-3 whitespace-normal p-4 text-left ${stop === i ? "border-primary bg-accent" : ""}`}
+                        onClick={() => {
+                          setStop(i);
+                          setProgress((i / (points.length - 1)) * 100);
+                          setPlaying(false);
+                        }}
+                      >
+                        <MapPin className="size-4 shrink-0 text-primary" />
+                        <span className="min-w-0">
+                          <strong className="block text-xs">
+                            {timeLabel(p.minute)} • {p.stopMinutes} min parado
+                          </strong>
+                          <span className="mt-2 block text-[10px] font-normal leading-relaxed text-muted-foreground">
+                            {p.street}
+                          </span>
+                        </span>
+                      </Button>
+                    ),
+                )}
+              </div>
+              {agent?.role === "Motoboy" && compare && (
+                <div className="mt-5 border-y py-4">
+                  <h3 className="text-xs font-semibold text-warning">Desvio destacado</h3>
+                  <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+                    Trecho de reposição fora da rota prevista. Parada de apoio registrada às{" "}
+                    {timeLabel(points[2]?.minute ?? 0)}.
+                  </p>
+                </div>
+              )}
+            </section>
           </div>
-          {agent?.role === "Motoboy" && compare && (
-            <div className="mt-5 border-y py-4">
-              <h3 className="text-xs font-semibold text-warning">Desvio destacado</h3>
-              <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-                Trecho de reposição fora da rota prevista. Parada de apoio registrada às{" "}
-                {timeLabel(points[2]?.minute ?? 0)}.
-              </p>
-            </div>
-          )}
-        </section>
-      </div>
+        </>
+      )}
     </>
   );
 }

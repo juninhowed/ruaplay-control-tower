@@ -20,6 +20,8 @@ export type Agent = {
   cnh: string;
   photo: string;
   hubId?: string;
+  vehicle?: string;
+  plate?: string;
   x: number;
   y: number;
 };
@@ -102,6 +104,8 @@ export type TV = {
   content: string;
   temp: number;
   memory: number;
+  /** Motivo da manutenção solicitada; ausente quando a TV está em operação normal. */
+  maintenance?: string;
 };
 export const initialTVs: TV[] = hubs.map((hub, i) => ({
   id: i + 1,

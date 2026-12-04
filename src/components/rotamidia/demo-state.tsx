@@ -1,6 +1,8 @@
 import { createContext, useContext, useState, useEffect, type ReactNode } from "react";
 import { defaultTrackingSettings } from "./tracking-data";
 import { useFieldOps } from "./field-ops-state";
+import { useBackoffice } from "./backoffice-state";
+import { blockedRiders } from "./backoffice-data";
 import {
   initialAgents,
   initialTVs,
@@ -90,6 +92,12 @@ function useDemoValue() {
       .catch(() => undefined);
     return created;
   }
+  const notify = (title: string, body: string, kind = "warning") =>
+    setAlerts((list) => [
+      { id: Date.now(), title, body, time: "Agora", kind, resolved: false },
+      ...list,
+    ]);
+  const backoffice = useBackoffice({ tvs, setTVs, notify });
   const fieldOps = useFieldOps({
     agents,
     setAgents,
@@ -97,14 +105,12 @@ function useDemoValue() {
     setOrders,
     hubs: networkHubs,
     tick: trackingTick,
-    notify: (title, body) =>
-      setAlerts((list) => [
-        { id: Date.now(), title, body, time: "Agora", kind: "warning", resolved: false },
-        ...list,
-      ]),
+    blocked: blockedRiders(backoffice.bikes),
+    notify,
   });
   return {
     ...fieldOps,
+    ...backoffice,
     networkHubs,
     networkPolos,
     addNetworkPolo,
