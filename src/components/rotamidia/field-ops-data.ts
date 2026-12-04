@@ -822,3 +822,11 @@ export function quickAlerts(input: {
     }));
   return [...outside, ...routes, ...supply];
 }
+/** Fechamento da semana por agente: bruto, desconto de material e líquido. */
+export function weeklyPayroll(rows: StockRow[], materials: Material[]) {
+  return payrollBase.map((p) => {
+    const gross = p.quantity * p.rate;
+    const material = divergenceDiscount(rows, materials, p.name);
+    return { ...p, gross, material, net: payrollNet(gross, p.absences, material) };
+  });
+}

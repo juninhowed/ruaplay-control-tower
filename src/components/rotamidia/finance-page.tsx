@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "@tanstack/react-router";
 import {
   CheckCircle2,
   Download,
@@ -13,13 +14,8 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useDemo } from "./demo-state";
 import { DataTable, DemoModal, PageHeading, Panel, StatCard, Status, TabButtons } from "./shared";
-import {
-  ABSENCE_DISCOUNT,
-  divergenceDiscount,
-  formatBRL,
-  payrollBase,
-  payrollNet,
-} from "./field-ops-data";
+import { ABSENCE_DISCOUNT, formatBRL, weeklyPayroll } from "./field-ops-data";
+import { useEarningRows } from "./agent-earnings";
 import {
   DEMO_TODAY_INPUT,
   FINANCE_STATUSES,
@@ -37,11 +33,8 @@ export function FinancePage() {
   const [status, setStatus] = useState("Todos");
   const [creating, setCreating] = useState<FinanceEntry["kind"] | null>(null);
   const summary = financeSummary(finance);
-  const payroll = payrollBase.map((p) => {
-    const gross = p.quantity * p.rate;
-    const material = divergenceDiscount(stockRows, materials, p.name);
-    return { ...p, gross, material, net: payrollNet(gross, p.absences, material) };
-  });
+  const payroll = weeklyPayroll(stockRows, materials);
+  const goals = useEarningRows().sort((a, b) => b.missing - a.missing);
   function exportPayroll() {
     const csv = [
       "Agente;Função;Quantidade;Valor unitário;Bruto;Desconto por falta;Desconto de material;Líquido",
@@ -183,6 +176,55 @@ export function FinancePage() {
               {entriesTable("Despesa", 5)}
             </Panel>
           </div>
+          <Panel
+            title="Metas de ganho dos agentes • novembro"
+            note="Informadas por cada agente no aplicativo"
+          >
+            <DataTable
+              head={[
+                "Agente",
+                "Função",
+                "Ganho no mês",
+                "Meta do mês",
+                "Falta",
+                "Para atingir",
+                "",
+              ]}
+              rows={goals.map((g) => [
+                <strong key="n">{g.name}</strong>,
+                g.role,
+                formatBRL(g.total),
+                g.goal ? formatBRL(g.goal) : "Sem meta",
+                g.reached || !g.goal ? (
+                  "—"
+                ) : (
+                  <span key="f" className="text-warning">
+                    {formatBRL(g.missing)}
+                  </span>
+                ),
+                !g.goal ? (
+                  "—"
+                ) : g.reached ? (
+                  <Status key="s" value="Meta atingida" />
+                ) : (
+                  `+${g.services} ${g.unit}`
+                ),
+                g.goal && !g.reached ? (
+                  <Button key="b" asChild size="sm" variant="outline" className="text-xs">
+                    <Link
+                      to={g.role === "Promotor" ? "/rotas-panfletagem" : "/despacho"}
+                      aria-label={`Incluir serviço para ${g.name}`}
+                    >
+                      <Plus />
+                      Incluir serviço
+                    </Link>
+                  </Button>
+                ) : (
+                  ""
+                ),
+              ])}
+            />
+          </Panel>
           <Panel
             title="Fechamento por agente • 20 a 26/11"
             note={

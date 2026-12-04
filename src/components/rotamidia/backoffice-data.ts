@@ -689,3 +689,43 @@ export function payrollEntries(rows: AttendanceRow[]): Omit<FinanceEntry, "id">[
       paid: false,
     }));
 }
+
+/** Ganhos de novembro já fechados antes da semana atual (1 a 19/11). */
+export const earnedBeforeWeek: Record<string, number> = {
+  "Ana Oliveira": 1560,
+  "Mariana Costa": 1950,
+  "Beatriz Lima": 1320,
+  "Camila Rocha": 1820,
+  "João Silva": 1653,
+  "Carlos Santos": 1472.5,
+  "Pedro Almeida": 1330,
+  "Lucas Ferreira": 950,
+};
+/** Meta de ganho do mês informada por cada agente no aplicativo. */
+export const initialEarningGoals: Record<string, number> = {
+  "Ana Oliveira": 2600,
+  "Mariana Costa": 2700,
+  "Beatriz Lima": 2400,
+  "Camila Rocha": 2600,
+  "João Silva": 2800,
+  "Carlos Santos": 1900,
+  "Pedro Almeida": 2200,
+  "Lucas Ferreira": 1800,
+};
+/** Quanto falta para a meta do mês e quantos serviços (diárias ou corridas) cobrem a diferença. */
+export function goalProgress(input: {
+  previous: number;
+  week: number;
+  goal: number;
+  rate: number;
+}) {
+  const total = input.previous + input.week;
+  const missing = Math.max(0, Math.round((input.goal - total) * 100) / 100);
+  return {
+    total,
+    missing,
+    percent: input.goal > 0 ? Math.min(100, Math.round((total / input.goal) * 100)) : 0,
+    services: input.rate > 0 ? Math.ceil(missing / input.rate) : 0,
+    reached: input.goal > 0 && missing === 0,
+  };
+}

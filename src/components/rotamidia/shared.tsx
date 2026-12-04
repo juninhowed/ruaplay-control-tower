@@ -14,7 +14,7 @@ const STATUS_KIND: Record<string, string> = {};
   [
     [
       "online",
-      "Online|Entregue|Aprovada|Aceita|Em dia|Resolvida|Fechado|Presente|Dentro do perímetro|Pago|Recebido|Disponível|Atendida|Concluída|Enviado",
+      "Online|Entregue|Aprovada|Aceita|Em dia|Resolvida|Fechado|Presente|Dentro do perímetro|Pago|Recebido|Disponível|Atendida|Concluída|Enviado|Meta atingida",
     ],
     ["route", "Em rota|Em trânsito|Em coleta|Em transporte|Em campo|Em Rota de Áudio|Em Entrega"],
     [

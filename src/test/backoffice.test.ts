@@ -4,6 +4,7 @@ import {
   blockedRiders,
   financeStatus,
   financeSummary,
+  goalProgress,
   initialAttendance,
   initialBikes,
   nextIncidentStatus,
@@ -107,5 +108,25 @@ describe("Ocorrências", () => {
     });
     expect(simulatedIncident("Motoboy").origin).toBe("App Motorádio");
     expect(simulatedIncident("TV").origin).toBe("Alerta TV");
+  });
+});
+
+describe("Meta de ganho do agente", () => {
+  it("mostra quanto falta e quantos serviços cobrem a diferença", () => {
+    expect(goalProgress({ previous: 1560, week: 600, goal: 2600, rate: 120 })).toMatchObject({
+      total: 2160,
+      missing: 440,
+      services: 4,
+      percent: 83,
+      reached: false,
+    });
+  });
+  it("marca a meta como atingida quando o ganho alcança o valor", () => {
+    expect(goalProgress({ previous: 1472.5, week: 513, goal: 1900, rate: 9.5 })).toMatchObject({
+      missing: 0,
+      services: 0,
+      percent: 100,
+      reached: true,
+    });
   });
 });

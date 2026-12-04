@@ -46,3 +46,4 @@ use the editor.
 - Drive time-based automation (acceptance timeout, dispatched-order progress) from the shared operation clock inside field-ops-state; pages must not run their own timers for these rules.
 - Fences are created and edited inside the Panfletagem e Cercas view (/rotas-panfletagem); /pontos only redirects there.
 - Keep motorádio routes, bikes and maintenance, incidents, campaigns/clients/contracts, advertiser messages, finance entries and attendance in the backoffice modules (pure rules in backoffice-data, actions in backoffice-state) exposed through DemoProvider; cross-screen effects (TV maintenance → incident + alert, payroll → payables, bike stopped → courier blocked) must go through those actions so every view stays in sync.
+- Keep agent earnings and monthly goals in the backoffice modules (goalProgress in backoffice-data, goals in backoffice-state) and read them through useEarningRows; the agent app and Financeiro must show the same numbers.

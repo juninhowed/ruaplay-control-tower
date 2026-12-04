@@ -1,6 +1,6 @@
 import { useState, type Dispatch, type SetStateAction } from "react";
 import type { TV } from "./demo-data";
-import { DEMO_TODAY } from "./field-ops-data";
+import { DEMO_TODAY, formatBRL } from "./field-ops-data";
 import {
   applyRadioAction,
   contractCode,
@@ -10,6 +10,7 @@ import {
   initialCampaigns,
   initialClients,
   initialContracts,
+  initialEarningGoals,
   initialFinance,
   initialIncidents,
   initialMaintenances,
@@ -48,6 +49,17 @@ export function useBackoffice(deps: {
   const [advertiserMessages, setAdvertiserMessages] = useState(initialAdvertiserMessages);
   const [finance, setFinance] = useState(initialFinance);
   const [attendance, setAttendance] = useState(initialAttendance);
+  const [earningGoals, setEarningGoals] = useState(initialEarningGoals);
+
+  /** O agente informa no app quanto quer receber no mês; o gestor é avisado. */
+  function setEarningGoal(name: string, goal: number) {
+    setEarningGoals((goals) => ({ ...goals, [name]: goal }));
+    deps.notify(
+      `${name} definiu meta de ${formatBRL(goal)}`,
+      "Veja no Financeiro quantos serviços faltam para atingir",
+      "info",
+    );
+  }
 
   function addRadioRoute(input: Omit<RadioRoute, "id" | "status">) {
     const id = nextId(radioRoutes, 700);
@@ -181,5 +193,7 @@ export function useBackoffice(deps: {
     attendance,
     adjustAttendance,
     sendPayrollToFinance,
+    earningGoals,
+    setEarningGoal,
   };
 }

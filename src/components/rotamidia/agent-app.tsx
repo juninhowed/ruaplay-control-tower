@@ -24,6 +24,7 @@ import {
   Bike,
   Send,
   Smartphone,
+  Wallet,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageHeading, TabButtons, Status, DemoModal } from "./shared";
@@ -43,6 +44,7 @@ import {
 } from "./agent-material";
 import { MobileTrackingStatus, LocationPermission, PromoterPerimeter } from "./mobile-tracking";
 import { pendingAfterConnection } from "./tracking-data";
+import { AgentEarnings } from "./agent-earnings";
 export function AgentApp() {
   const {
     agents,
@@ -517,6 +519,8 @@ export function AgentApp() {
                     {talk ? "Transmitindo • simulação" : "Push-to-Talk"}
                   </Button>
                 </>
+              ) : screen === "earnings" && agent ? (
+                <AgentEarnings name={agent.name} />
               ) : screen === "profile" ? (
                 <>
                   <h2 className="text-xl font-semibold">Meu perfil</h2>
@@ -638,13 +642,14 @@ export function AgentApp() {
               <nav className="phone-nav">
                 {[
                   { label: "Início", icon: Home, to: active ? "active" : "home" },
+                  { label: "Ganhos", icon: Wallet, to: "earnings" },
                   { label: "Histórico", icon: Clock, to: "history" },
                   { label: "Perfil", icon: UserRound, to: "profile" },
                 ].map((n) => (
                   <Button
                     key={n.to}
                     variant="ghost"
-                    className={`h-auto flex-col gap-1 px-4 text-[9px] ${screen === n.to ? "text-primary" : "text-muted-foreground"}`}
+                    className={`h-auto flex-col gap-1 px-3 text-[9px] ${screen === n.to ? "text-primary" : "text-muted-foreground"}`}
                     onClick={() => setScreen(n.to)}
                   >
                     <n.icon className="size-4" />
