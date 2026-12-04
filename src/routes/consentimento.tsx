@@ -6,14 +6,12 @@ export const Route = createFileRoute("/consentimento")({
       { title: "Consentimento de Localização | Ruaplay" },
       {
         name: "description",
-        content:
-          "Consentimento demonstrativo e política de privacidade de localização durante o turno.",
+        content: "Consentimento e política de privacidade de localização durante o turno.",
       },
       { property: "og:title", content: "Consentimento de Localização | Ruaplay" },
       {
         property: "og:description",
-        content:
-          "Consentimento demonstrativo e política de privacidade de localização durante o turno.",
+        content: "Consentimento e política de privacidade de localização durante o turno.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

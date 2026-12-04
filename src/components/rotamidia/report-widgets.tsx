@@ -379,6 +379,10 @@ export function ReportHeatmap({
     </div>
   );
 }
+/** Encaixa as posições reais das unidades na área do esquema. */
+function spot(hub: { x: number; y: number }) {
+  return { x: 385 + (hub.x - 400) * 2.2, y: 70 + (hub.y - 34) * 0.9 };
+}
 export function ReportMap({
   points,
   onSelect,
@@ -400,7 +404,7 @@ export function ReportMap({
                 viewBox="80 45 610 365"
                 className="size-full"
                 role="group"
-                aria-label="Mapa ilustrativo de Curitiba, Araucária e Fazenda Rio Grande"
+                aria-label="Mapa de Curitiba, Araucária e Fazenda Rio Grande"
               >
                 <path
                   d="M90 110 180 70 285 103 350 68 475 55 530 91 647 152 665 277 586 374 490 398 355 401 234 349 118 290Z"
@@ -464,15 +468,15 @@ export function ReportMap({
                         {number((p.leaflets / Math.max(1, p.goal)) * 100)}% da meta
                       </title>
                       <circle
-                        cx={hub.x}
-                        cy={hub.y}
+                        cx={spot(hub).x}
+                        cy={spot(hub).y}
                         r={radius + 4}
                         fill={p.leaflets < p.goal * 0.85 ? "var(--warning)" : "var(--primary)"}
                         opacity="0.13"
                       />
                       <circle
-                        cx={hub.x}
-                        cy={hub.y}
+                        cx={spot(hub).x}
+                        cy={spot(hub).y}
                         r={radius}
                         fill={p.leaflets < p.goal * 0.85 ? "var(--warning)" : "var(--primary)"}
                         fillOpacity="0.65"
@@ -480,8 +484,8 @@ export function ReportMap({
                         strokeWidth="2"
                       />
                       <text
-                        x={hub.x}
-                        y={hub.y + 3}
+                        x={spot(hub).x}
+                        y={spot(hub).y + 3}
                         fill="var(--primary-foreground)"
                         textAnchor="middle"
                         fontSize="8"
@@ -530,7 +534,7 @@ export function ReportMap({
       </TransformWrapper>
       <div className="absolute left-4 top-4 flex items-center gap-1.5 rounded border bg-card px-2 py-1 text-[9px] text-muted-foreground">
         <MapPin className="size-3" />
-        Curitiba e região • Ilustrativo
+        Curitiba e região • Esquema
       </div>
       {current && (
         <div className="report-tooltip absolute bottom-12 left-4 max-w-56 pointer-events-none">

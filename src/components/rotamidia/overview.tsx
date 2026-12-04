@@ -19,15 +19,19 @@ import {
   Truck,
   Package,
   Scale,
+  Zap,
+  UserRoundPlus,
+  BellRing,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useDemo } from "./demo-state";
 import { KPI, PageHeading, Status, DemoModal, PeriodPicker } from "./shared";
 import { OperationMap } from "./operation-map";
-import { hubs, polos, getHub, matchesPolo } from "./network-data";
+import { getHub, matchesPolo } from "./network-data";
 import { PoloSelector } from "./polo-selector";
 import { toast } from "sonner";
-import { isLowStock, stockDivergence } from "./field-ops-data";
+import { isLowStock, quickAlerts, stockDivergence } from "./field-ops-data";
+import { usePromoterPositions } from "./fences-panel";
 export function Overview() {
   const {
     agents,
@@ -46,6 +50,9 @@ export function Overview() {
     requests,
     materials,
     stockRows,
+    fences,
+    callReserve,
+    dispatchOrder,
     networkHubs: hubs,
     networkPolos: polos,
   } = useDemo();
@@ -55,6 +62,25 @@ export function Overview() {
   const [agentQuery, setAgentQuery] = useState("");
   const [filters, setFilters] = useState(false);
   const [detail, setDetail] = useState<number | null>(null);
+  const [notified, setNotified] = useState<string[]>([]);
+  const positions = usePromoterPositions();
+  const quick = quickAlerts({ routes: flyerRoutes, orders, fences, positions }).filter(
+    (q) => !notified.includes(q.id),
+  );
+  function resolveQuick(q: (typeof quick)[number]) {
+    if (q.kind === "rota" && q.routeId !== undefined) {
+      const name = callReserve(q.routeId);
+      if (name) toast.success(`Reserva ${name} convidado para a rota #${q.routeId}`);
+      else toast.error("Não há reserva disponível para esta rota.");
+    } else if (q.kind === "material" && q.orderId !== undefined) {
+      const courier = dispatchOrder(q.orderId);
+      if (courier) toast.success(`Pedido #${q.orderId} despachado para ${courier}`);
+      else toast.error("Nenhum motoboy online disponível agora.");
+    } else {
+      setNotified((list) => [...list, q.id]);
+      toast.success(`Aviso enviado para ${q.promoter ?? "o promotor"} voltar ao perímetro`);
+    }
+  }
   const regionalAgents = agents.filter((a) => matchesPolo(a.hubId, polo, hubs));
   const filteredAgents = regionalAgents.filter(
     (a) =>
@@ -83,7 +109,7 @@ export function Overview() {
           size="icon"
           aria-label="Atualizar operação"
           title="Atualizar operação"
-          onClick={() => toast.success("Dados demonstrativos atualizados")}
+          onClick={() => toast.success("Operação atualizada")}
         >
           <RefreshCw />
         </Button>
@@ -139,7 +165,7 @@ export function Overview() {
           [
             {
               label: "Rotas aguardando aceite",
-              value: flyerRoutes.filter((r) => r.status === "Aguardando resposta").length,
+              value: flyerRoutes.filter((r) => r.status === "Aguardando aceite").length,
               to: "/rotas-panfletagem",
               icon: Waypoints,
             },
@@ -181,8 +207,8 @@ export function Overview() {
           </Link>
         ))}
       </div>
-      <div className="mb-5 grid gap-5 xl:grid-cols-[minmax(0,1fr)_294px]">
-        <section className="panel">
+      <div className="mb-5 grid gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
+        <section className="panel self-start">
           <div className="panel-head">
             <div className="flex items-center gap-2">
               <MapPin className="size-4 text-primary" />
@@ -210,78 +236,116 @@ export function Overview() {
             <span className="hidden sm:inline">Última atualização: agora</span>
           </div>
         </section>
-        <section className="panel">
-          <div className="panel-head">
-            <h2 className="panel-title">
-              Agentes em campo{" "}
-              <span className="ml-1 text-[11px] font-normal text-muted-foreground">
-                {regionalAgents.length}
+        <div className="space-y-5">
+          <section className="panel" aria-label="Ações rápidas">
+            <div className="panel-head">
+              <div className="flex items-center gap-2">
+                <Zap className="size-4 text-warning" />
+                <h2 className="panel-title">Ações rápidas</h2>
+              </div>
+              <span className={`status ${quick.length ? "status-alert" : "status-online"}`}>
+                {quick.length} {quick.length === 1 ? "alerta" : "alertas"}
               </span>
-            </h2>
-            <Button asChild variant="link" className="h-auto p-0 text-[10px]">
-              <Link to="/equipe">
-                Ver todos
-                <ChevronRight className="size-3" />
-              </Link>
-            </Button>
-          </div>
-          <div className="flex gap-1 border-b px-4 py-3">
-            {["Todos", "Motoboys", "Promotores"].map((f) => (
-              <Button
-                key={f}
-                variant="ghost"
-                size="sm"
-                className={`h-7 px-2 text-[10px] ${agentFilter === f ? "tab-active" : ""}`}
-                onClick={() => setAgentFilter(f)}
-              >
-                {f}
-              </Button>
+            </div>
+            {quick.map((q) => (
+              <div key={q.id} className="border-b px-4 py-3.5 last:border-0">
+                <p className="text-[11px] font-semibold">{q.title}</p>
+                <p className="mt-1 text-[10px] text-muted-foreground">{q.body}</p>
+                <Button
+                  size="sm"
+                  className="mt-2.5 h-7 w-full text-[11px]"
+                  onClick={() => resolveQuick(q)}
+                >
+                  {q.kind === "rota" ? (
+                    <UserRoundPlus />
+                  ) : q.kind === "material" ? (
+                    <Bike />
+                  ) : (
+                    <BellRing />
+                  )}
+                  {q.action}
+                </Button>
+              </div>
             ))}
-          </div>
-          <div className="grid gap-2 border-b px-4 py-3">
-            <input
-              aria-label="Buscar agente no mapa"
-              placeholder="Buscar por nome..."
-              className="text-xs"
-              value={agentQuery}
-              onChange={(e) => setAgentQuery(e.target.value)}
-            />
-            <select
-              aria-label="Filtrar status do agente"
-              className="text-xs"
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-            >
-              {["Todos", "Online", "Em rota", "Em pausa", "Offline"].map((s) => (
-                <option key={s}>{s}</option>
+            {!quick.length && (
+              <p className="empty-note">Nada pendente: cercas, rotas e material em dia.</p>
+            )}
+          </section>
+          <section className="panel">
+            <div className="panel-head">
+              <h2 className="panel-title">
+                Agentes em campo{" "}
+                <span className="ml-1 text-[11px] font-normal text-muted-foreground">
+                  {regionalAgents.length}
+                </span>
+              </h2>
+              <Button asChild variant="link" className="h-auto p-0 text-[10px]">
+                <Link to="/equipe">
+                  Ver todos
+                  <ChevronRight className="size-3" />
+                </Link>
+              </Button>
+            </div>
+            <div className="flex gap-1 border-b px-4 py-3">
+              {["Todos", "Motoboys", "Promotores"].map((f) => (
+                <Button
+                  key={f}
+                  variant="ghost"
+                  size="sm"
+                  className={`h-7 px-2 text-[10px] ${agentFilter === f ? "tab-active" : ""}`}
+                  onClick={() => setAgentFilter(f)}
+                >
+                  {f}
+                </Button>
               ))}
-            </select>
-          </div>
-          <div>
-            {filteredAgents.map((a) => (
-              <Button
-                key={a.id}
-                variant="ghost"
-                className={`flex h-auto w-full justify-start gap-3 rounded-none border-b px-4 py-3.5 ${selectedAgent === a.id ? "bg-accent" : ""}`}
-                onClick={() => consultLocation(a.id)}
+            </div>
+            <div className="grid gap-2 border-b px-4 py-3">
+              <input
+                aria-label="Buscar agente no mapa"
+                placeholder="Buscar por nome..."
+                className="text-xs"
+                value={agentQuery}
+                onChange={(e) => setAgentQuery(e.target.value)}
+              />
+              <select
+                aria-label="Filtrar status do agente"
+                className="text-xs"
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value)}
               >
-                <img src={a.photo} alt={a.name} className="avatar" />
-                <div className="min-w-0 flex-1 text-left">
-                  <div className="text-[11px] font-semibold">{a.name}</div>
-                  <div className="mt-1 text-[10px] font-normal text-muted-foreground">{a.role}</div>
-                </div>
-                <Status value={a.status} />
-              </Button>
-            ))}
-            {!filteredAgents.length && <p className="empty-note">Nenhum agente encontrado.</p>}
-          </div>
-          <div className="flex justify-center py-3">
-            <span className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
-              <Clock className="size-3" />
-              Sincronizado há 10 segundos
-            </span>
-          </div>
-        </section>
+                {["Todos", "Online", "Em rota", "Em pausa", "Offline"].map((s) => (
+                  <option key={s}>{s}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              {filteredAgents.map((a) => (
+                <Button
+                  key={a.id}
+                  variant="ghost"
+                  className={`flex h-auto w-full justify-start gap-3 rounded-none border-b px-4 py-3.5 ${selectedAgent === a.id ? "bg-accent" : ""}`}
+                  onClick={() => consultLocation(a.id)}
+                >
+                  <img src={a.photo} alt={a.name} className="avatar" />
+                  <div className="min-w-0 flex-1 text-left">
+                    <div className="text-[11px] font-semibold">{a.name}</div>
+                    <div className="mt-1 text-[10px] font-normal text-muted-foreground">
+                      {a.role}
+                    </div>
+                  </div>
+                  <Status value={a.status} />
+                </Button>
+              ))}
+              {!filteredAgents.length && <p className="empty-note">Nenhum agente encontrado.</p>}
+            </div>
+            <div className="flex justify-center py-3">
+              <span className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
+                <Clock className="size-3" />
+                Sincronizado há 10 segundos
+              </span>
+            </div>
+          </section>
+        </div>
       </div>
       <div className="grid gap-5 lg:grid-cols-[1.15fr_1fr]">
         <section className="panel">
@@ -412,7 +476,7 @@ export function Overview() {
       >
         <p className="text-sm">{alert?.body}</p>
         <p className="text-xs text-muted-foreground">
-          Ocorrência demonstrativa registrada em 26/11/2026 às 14:30.
+          Ocorrência registrada em 26/11/2026 às 14:30.
         </p>
         <Button
           onClick={() => {

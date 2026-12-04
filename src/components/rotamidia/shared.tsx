@@ -11,7 +11,7 @@ import {
 export function Status({ value }: { value: string }) {
   const kind =
     value === "Online" ||
-    value === "Concluído" ||
+    value === "Entregue" ||
     value === "Aprovada" ||
     value === "Aceita" ||
     value === "Entregue" ||
@@ -22,15 +22,15 @@ export function Status({ value }: { value: string }) {
     value === "Dentro do perímetro"
       ? "online"
       : value === "Em rota" ||
-          value === "Em entrega" ||
+          value === "Em trânsito" ||
           value === "Em coleta" ||
           value === "Em transporte" ||
           value === "Em campo"
         ? "route"
         : value === "Em pausa" ||
-            value === "Aguardando" ||
             value === "Pendente" ||
-            value === "Aguardando resposta" ||
+            value === "Pendente" ||
+            value === "Aguardando aceite" ||
             value === "Rascunho" ||
             value === "Em análise" ||
             value === "A vencer" ||
@@ -113,7 +113,7 @@ export function KPI({
 }
 export function DemoModal({
   title,
-  description = "Demonstração • alterações válidas apenas nesta sessão.",
+  description = "",
   open,
   onClose,
   children,
@@ -134,7 +134,9 @@ export function DemoModal({
       <DialogContent className="max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
-          <DialogDescription>{description}</DialogDescription>
+          <DialogDescription className={description ? "" : "sr-only"}>
+            {description || title}
+          </DialogDescription>
         </DialogHeader>
         {children}
       </DialogContent>

@@ -1,51 +1,97 @@
 import { useState } from "react";
-import { Plus, Send, BellRing, UserRoundCog, MapPin, Clock, CalendarDays } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import {
+  Plus,
+  Send,
+  BellRing,
+  UserRoundCog,
+  MapPin,
+  Clock,
+  CalendarDays,
+  Truck,
+  UserRoundPlus,
+  Timer,
+} from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useDemo } from "./demo-state";
 import { PageHeading, TabButtons, Status, DemoModal, StatCard } from "./shared";
 import { OperationMap } from "./operation-map";
+import { getHub } from "./network-data";
 import {
-  defaultDeadline,
+  ACCEPT_TIMEOUT_MIN,
+  RESPONSE_WINDOW,
   flyerPoints,
   formatBRL,
+  minutesWaiting,
+  nextReserve,
   promoterNames,
   reservePromoters,
   shortDate,
+  supplyDeadline,
+  supplyOrigin,
   upcomingDays,
   type RouteStatus,
 } from "./field-ops-data";
+import { FenceDraft, FencesPanel, emptyFenceDraft, isFenceDraftReady } from "./fences-panel";
 
 const UNASSIGNED = "Não atribuído";
-const tracked: RouteStatus[] = ["Aguardando resposta", "Aceita", "Recusada", "Sem resposta"];
+const NEW_FENCE = "nova";
+const tracked: RouteStatus[] = ["Aguardando aceite", "Aceita", "Recusada", "Sem resposta"];
+const TABS = ["Rotas", "Cercas", "Calendário", "Promotores reserva"];
 
-export function FlyerRoutesPage() {
+export function FlyerRoutesPage({ initialTab = "Rotas" }: { initialTab?: string }) {
   const {
     flyerRoutes,
     materials,
+    fences,
+    orders,
+    trackingTick,
+    networkHubs: hubs,
     addRoute,
+    addFence,
     assignRoute,
     publishRoute,
     remindRoute,
     reassignRoute,
+    callReserve,
+    requestSupply,
   } = useDemo();
-  const [tab, setTab] = useState("Rotas");
+  const [tab, setTab] = useState(TABS.includes(initialTab) ? initialTab : "Rotas");
   const [selected, setSelected] = useState(301);
   const [newOpen, setNewOpen] = useState(false);
   const [reassign, setReassign] = useState(false);
-  const [picked, setPicked] = useState<string[]>(["p1"]);
+  const [publishing, setPublishing] = useState(false);
+  const [withSupply, setWithSupply] = useState(true);
   const [newDate, setNewDate] = useState("28/11/2026");
+  const [fenceChoice, setFenceChoice] = useState("c1");
+  const [draft, setDraft] = useState(emptyFenceDraft);
+  const [reserves, setReserves] = useState<string[]>([]);
   const route = flyerRoutes.find((r) => r.id === selected) ?? flyerRoutes[0];
   const points = (ids: string[]) => flyerPoints.filter((p) => ids.includes(p.id));
   const everyone = [...promoterNames, ...reservePromoters.map((r) => r.name)];
+  const fence = fences.find((f) => f.id === route?.fenceId);
+  const supplyOrder = orders.find((o) => o.id === route?.supplyOrderId);
+  const left = route
+    ? Math.max(0, Math.ceil(ACCEPT_TIMEOUT_MIN - minutesWaiting(route, trackingTick)))
+    : 0;
+  const upcoming = route ? nextReserve(route) : undefined;
+  const origin = fence ? getHub(supplyOrigin(fence.hubId), hubs) : undefined;
   return (
     <>
       <PageHeading
         eyebrow="MERCADÃO DOS CELULARES"
-        title="Rotas de Panfletagem"
-        description="Monte a rota do dia seguinte, publique e acompanhe o aceite de cada promotor."
+        title="Panfletagem e Cercas"
+        description="Monte a rota, escolha a cerca, publique e acompanhe aceite, reservas e material."
       >
-        <Button onClick={() => setNewOpen(true)}>
+        <Button
+          onClick={() => {
+            setReserves([]);
+            setDraft(emptyFenceDraft);
+            setFenceChoice(fences[0]?.id ?? NEW_FENCE);
+            setNewOpen(true);
+          }}
+        >
           <Plus />
           Nova rota
         </Button>
@@ -59,20 +105,17 @@ export function FlyerRoutesPage() {
             note={
               s === "Aceita"
                 ? "Rotas confirmadas"
-                : s === "Aguardando resposta"
-                  ? "Dentro do prazo"
-                  : "Precisam de reatribuição"
+                : s === "Aguardando aceite"
+                  ? `Reserva acionado após ${ACCEPT_TIMEOUT_MIN} min`
+                  : "Precisam de reserva"
             }
-            tone={s === "Aceita" ? "default" : s === "Aguardando resposta" ? "warning" : "alert"}
+            tone={s === "Aceita" ? "default" : s === "Aguardando aceite" ? "warning" : "alert"}
             icon={<CalendarDays className="size-4" />}
           />
         ))}
       </div>
-      <TabButtons
-        items={["Rotas", "Calendário", "Promotores reserva"]}
-        value={tab}
-        onChange={setTab}
-      />
+      <TabButtons items={TABS} value={tab} onChange={setTab} />
+      {tab === "Cercas" && <FencesPanel />}
       {tab === "Rotas" && route && (
         <div className="grid gap-5 xl:grid-cols-[360px_minmax(0,1fr)]">
           <section className="panel self-start">
@@ -88,13 +131,14 @@ export function FlyerRoutesPage() {
                 onClick={() => setSelected(r.id)}
               >
                 <span className="flex items-center justify-between gap-2">
-                  <strong className="text-xs">
+                  <strong className="min-w-0 truncate text-xs">
                     #{r.id} • {shortDate(r.date)} • {r.campaign}
                   </strong>
                   <Status value={r.status} />
                 </span>
-                <span className="text-[10px] font-normal text-muted-foreground">
-                  {r.promoter} • {r.start} – {r.end} • responder até {r.deadline}
+                <span className="whitespace-normal text-[10px] font-normal text-muted-foreground">
+                  {r.promoter} • {r.start} – {r.end} •{" "}
+                  {fences.find((f) => f.id === r.fenceId)?.name ?? "Sem cerca"}
                 </span>
               </Button>
             ))}
@@ -106,11 +150,22 @@ export function FlyerRoutesPage() {
               </h2>
               <Status value={route.status} />
             </div>
-            <OperationMap hideAgents pins={points(route.pointIds)} />
+            <OperationMap hideAgents fenceIds={[route.fenceId]} pins={points(route.pointIds)} />
             <div className="grid gap-5 p-5 md:grid-cols-2">
               <div>
-                <h3 className="mb-3 text-xs font-semibold">Pontos e sinaleiros</h3>
-                <ol className="space-y-2.5">
+                <h3 className="mb-3 text-xs font-semibold">Ponto e cerca</h3>
+                <p className="flex items-start gap-2 text-xs">
+                  <MapPin className="mt-0.5 size-3.5 shrink-0 text-success" />
+                  <span>
+                    {fence?.name ?? "Cerca não definida"}
+                    {fence && (
+                      <span className="mt-1 block text-[10px] text-muted-foreground">
+                        Tolerância {fence.tolerance} m • alerta após {fence.readings} leituras fora
+                      </span>
+                    )}
+                  </span>
+                </p>
+                <ol className="mt-3 space-y-2.5">
                   {points(route.pointIds).map((p, i) => (
                     <li key={p.id} className="flex items-start gap-2 text-xs">
                       <span className="grid size-5 shrink-0 place-items-center rounded-full bg-warning-soft text-[10px] font-semibold text-warning">
@@ -124,11 +179,16 @@ export function FlyerRoutesPage() {
               <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-xs">
                 {[
                   ["Campanha", route.campaign],
-                  ["Horário", `${route.start} – ${route.end}`],
-                  ["Material previsto", `${route.quantity.toLocaleString("pt-BR")} panfletos`],
+                  ["Janela de horário", `${route.start} – ${route.end}`],
+                  ["Panfletos", route.quantity.toLocaleString("pt-BR")],
                   ["Valor da diária", formatBRL(route.daily)],
-                  ["Prazo de resposta", route.deadline],
-                  ["Lembretes enviados", String(route.reminders)],
+                  ["Promotor titular", route.tried[0] ?? route.promoter],
+                  [
+                    "Reservas (prioridade)",
+                    route.reserves.length
+                      ? route.reserves.map((r, i) => `${i + 1}º ${r}`).join(" • ")
+                      : "Nenhum definido",
+                  ],
                 ].map(([k, v]) => (
                   <div key={k}>
                     <dt className="text-[10px] text-muted-foreground">{k}</dt>
@@ -136,6 +196,41 @@ export function FlyerRoutesPage() {
                   </div>
                 ))}
               </dl>
+            </div>
+            <div className="flex flex-wrap items-center gap-3 border-t px-5 py-4 text-xs">
+              <Truck className="size-4 shrink-0 text-info" />
+              {supplyOrder ? (
+                <>
+                  <span className="mr-auto">
+                    <strong>Material • Pedido #{supplyOrder.id}</strong>
+                    <span className="ml-2 text-muted-foreground">
+                      {supplyOrder.agent} • entregar até {supplyOrder.deadline}
+                    </span>
+                  </span>
+                  <Status value={supplyOrder.status} />
+                  <Button asChild variant="link" className="h-auto p-0 text-xs">
+                    <Link to="/despacho">Ver no despacho</Link>
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <span className="mr-auto text-muted-foreground">
+                    Sem despacho de material para esta rota.
+                  </span>
+                  {route.status !== "Rascunho" && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        const id = requestSupply(route.id);
+                        if (id) toast.success(`Pedido #${id} criado na fila do despacho`);
+                      }}
+                    >
+                      Gerar despacho do material
+                    </Button>
+                  )}
+                </>
+              )}
             </div>
             <div className="flex flex-wrap items-center gap-3 border-t p-5">
               {route.status === "Rascunho" ? (
@@ -153,8 +248,8 @@ export function FlyerRoutesPage() {
                   <Button
                     disabled={route.promoter === UNASSIGNED}
                     onClick={() => {
-                      publishRoute(route.id);
-                      toast.success(`Rota publicada • ${route.promoter} notificado no aplicativo`);
+                      setWithSupply(true);
+                      setPublishing(true);
                     }}
                   >
                     <Send />
@@ -170,12 +265,28 @@ export function FlyerRoutesPage() {
                       : route.status === "Recusada"
                         ? `Motivo: ${route.reason}`
                         : route.status === "Sem resposta"
-                          ? `Prazo encerrado em ${route.deadline}`
-                          : `Responder até ${route.deadline}`}
+                          ? `Não respondeu em ${ACCEPT_TIMEOUT_MIN} min`
+                          : route.publishedTick === undefined
+                            ? `Responder ${RESPONSE_WINDOW}`
+                            : ""}
                   </span>
+                  {route.status === "Aguardando aceite" && route.publishedTick !== undefined && (
+                    <span className="mt-1.5 flex items-center gap-1.5 text-[11px] text-warning">
+                      <Timer className="size-3.5" />
+                      Restam {left} min •{" "}
+                      {upcoming
+                        ? `depois o convite vai para ${upcoming}`
+                        : "sem reserva na lista para assumir"}
+                    </span>
+                  )}
+                  {route.tried.length > 0 && (
+                    <span className="mt-1 block text-[10px] text-muted-foreground">
+                      Já convidados: {route.tried.join(", ")}
+                    </span>
+                  )}
                 </p>
               )}
-              {(route.status === "Aguardando resposta" || route.status === "Sem resposta") && (
+              {(route.status === "Aguardando aceite" || route.status === "Sem resposta") && (
                 <Button
                   variant="outline"
                   onClick={() => {
@@ -188,10 +299,22 @@ export function FlyerRoutesPage() {
                 </Button>
               )}
               {route.status !== "Rascunho" && route.status !== "Aceita" && (
-                <Button variant="outline" onClick={() => setReassign(true)}>
-                  <UserRoundCog />
-                  Reatribuir a outro promotor
-                </Button>
+                <>
+                  <Button
+                    onClick={() => {
+                      const name = callReserve(route.id);
+                      if (name) toast.success(`Reserva ${name} convidado para a rota #${route.id}`);
+                      else toast.error("Não há reserva disponível para esta rota.");
+                    }}
+                  >
+                    <UserRoundPlus />
+                    Acionar reserva
+                  </Button>
+                  <Button variant="outline" onClick={() => setReassign(true)}>
+                    <UserRoundCog />
+                    Escolher outro promotor
+                  </Button>
+                </>
               )}
             </div>
           </section>
@@ -226,7 +349,7 @@ export function FlyerRoutesPage() {
                       <span className="text-[10px] font-normal text-muted-foreground">
                         {r.promoter} • {r.start}
                       </span>
-                      <Status value={r.status === "Aceita" ? "Aceita" : r.status} />
+                      <Status value={r.status} />
                     </Button>
                   ))}
                   {!list.length && (
@@ -264,37 +387,62 @@ export function FlyerRoutesPage() {
                 </p>
               </div>
               <span className="text-[10px] text-muted-foreground">
-                {flyerRoutes.filter((f) => f.promoter === r.name).length} rotas atribuídas
+                Reserva em {flyerRoutes.filter((f) => f.reserves.includes(r.name)).length} rotas •
+                titular em {flyerRoutes.filter((f) => f.promoter === r.name).length}
               </span>
             </div>
           ))}
         </section>
       )}
-      <DemoModal title="Nova rota de panfletagem" open={newOpen} onClose={() => setNewOpen(false)}>
+      <DemoModal
+        title="Nova rota de panfletagem"
+        description="A rota nasce como rascunho; publique para notificar o promotor."
+        open={newOpen}
+        onClose={() => setNewOpen(false)}
+      >
         <form
           className="grid gap-4"
           onSubmit={(e) => {
             e.preventDefault();
-            if (!picked.length) {
-              toast.error("Escolha ao menos um ponto para a rota.");
+            const drawingNew = fenceChoice === NEW_FENCE;
+            if (drawingNew && !isFenceDraftReady(draft)) {
+              toast.error("Dê um nome à cerca e marque ao menos 3 pontos no mapa.");
               return;
             }
             const f = new FormData(e.currentTarget);
+            const start = String(f.get("start"));
+            const end = String(f.get("end"));
+            const chosen = drawingNew
+              ? addFence({
+                  name: draft.name.trim(),
+                  hubId: draft.hubId,
+                  polygon: draft.vertices,
+                  tolerance: draft.tolerance,
+                  readings: draft.readings,
+                  promoter: "",
+                  time: `${start} – ${end}`,
+                })
+              : fences.find((x) => x.id === fenceChoice);
+            if (!chosen) return;
             const materialId = String(f.get("material"));
-            addRoute({
+            const promoter = String(f.get("promoter"));
+            const id = addRoute({
               date: newDate,
               campaign: materials.find((m) => m.id === materialId)?.campaign ?? "Campanha",
-              pointIds: picked,
-              start: String(f.get("start")),
-              end: String(f.get("end")),
+              pointIds: flyerPoints.filter((p) => p.hubId === chosen.hubId).map((p) => p.id),
+              start,
+              end,
               materialId,
               quantity: Number(f.get("quantity")),
               daily: Number(f.get("daily")),
-              deadline: String(f.get("deadline")),
-              promoter: String(f.get("promoter")),
+              deadline: RESPONSE_WINDOW,
+              promoter,
+              fenceId: chosen.id,
+              reserves: reserves.filter((r) => r !== promoter),
             });
             setNewOpen(false);
-            setSelected(Math.max(...flyerRoutes.map((r) => r.id)) + 1);
+            setSelected(id);
+            setTab("Rotas");
             toast.success("Rota criada como rascunho • Publique para notificar o promotor");
           }}
         >
@@ -310,7 +458,7 @@ export function FlyerRoutesPage() {
               </select>
             </label>
             <label>
-              Campanha e material
+              Campanha
               <select name="material">
                 {materials.map((m) => (
                   <option key={m.id} value={m.id}>
@@ -320,24 +468,22 @@ export function FlyerRoutesPage() {
               </select>
             </label>
           </div>
-          <fieldset className="grid gap-2">
-            <legend className="mb-2 text-xs font-medium">Pontos e sinaleiros</legend>
-            {flyerPoints.map((p) => (
-              <label key={p.id} className="flex items-center gap-2 font-normal">
-                <input
-                  type="checkbox"
-                  className="size-4 w-4 shrink-0 p-0"
-                  checked={picked.includes(p.id)}
-                  onChange={() =>
-                    setPicked((list) =>
-                      list.includes(p.id) ? list.filter((i) => i !== p.id) : [...list, p.id],
-                    )
-                  }
-                />
-                {p.name}
-              </label>
-            ))}
-          </fieldset>
+          <label>
+            Ponto / cerca
+            <select value={fenceChoice} onChange={(e) => setFenceChoice(e.target.value)}>
+              {fences.map((x) => (
+                <option key={x.id} value={x.id}>
+                  {x.name}
+                </option>
+              ))}
+              <option value={NEW_FENCE}>+ Desenhar nova cerca no mapa</option>
+            </select>
+          </label>
+          {fenceChoice === NEW_FENCE && (
+            <div className="rounded-md border p-3">
+              <FenceDraft value={draft} onChange={setDraft} compactMap />
+            </div>
+          )}
           <div className="grid grid-cols-2 gap-3">
             <label>
               Início
@@ -348,42 +494,105 @@ export function FlyerRoutesPage() {
               <input name="end" type="time" defaultValue="18:00" required />
             </label>
             <label>
-              Material previsto (panfletos)
+              Qtd. de panfletos
               <input name="quantity" type="number" min="1" defaultValue="1000" required />
             </label>
             <label>
               Valor da diária (R$)
               <input name="daily" type="number" min="1" defaultValue="120" required />
             </label>
-            <label>
-              Prazo de resposta
-              <input
-                name="deadline"
-                key={newDate}
-                defaultValue={defaultDeadline(newDate)}
-                required
-              />
-            </label>
-            <label>
-              Promotor
-              <select name="promoter">
-                {[UNASSIGNED, ...everyone].map((p) => (
-                  <option key={p}>{p}</option>
-                ))}
-              </select>
-            </label>
           </div>
+          <label>
+            Promotor titular
+            <select name="promoter">
+              {[UNASSIGNED, ...promoterNames].map((p) => (
+                <option key={p}>{p}</option>
+              ))}
+            </select>
+          </label>
+          <fieldset className="grid gap-2">
+            <legend className="mb-2 text-xs font-medium">
+              Promotores reserva (marque na ordem de prioridade)
+            </legend>
+            {reservePromoters.map((r) => {
+              const order = reserves.indexOf(r.name);
+              return (
+                <label key={r.name} className="flex items-center gap-2 font-normal">
+                  <input
+                    type="checkbox"
+                    className="size-4 w-4 shrink-0 p-0"
+                    checked={order >= 0}
+                    onChange={() =>
+                      setReserves((list) =>
+                        list.includes(r.name)
+                          ? list.filter((n) => n !== r.name)
+                          : [...list, r.name],
+                      )
+                    }
+                  />
+                  <span className="flex-1">
+                    {r.name}
+                    <span className="ml-2 text-[10px] text-muted-foreground">{r.region}</span>
+                  </span>
+                  {order >= 0 && <span className="status status-online">{order + 1}º reserva</span>}
+                </label>
+              );
+            })}
+          </fieldset>
           <Button type="submit">Criar rota</Button>
         </form>
       </DemoModal>
       <DemoModal
-        title={`Reatribuir rota #${route?.id ?? ""}`}
+        title={`Publicar rota #${route?.id ?? ""}`}
+        description={`${route?.promoter ?? ""} recebe o convite e tem ${ACCEPT_TIMEOUT_MIN} min para aceitar.`}
+        open={publishing}
+        onClose={() => setPublishing(false)}
+      >
+        <p className="text-xs text-muted-foreground">
+          {upcoming
+            ? `Se recusar ou não responder, o convite segue automaticamente para ${upcoming} e você é avisado.`
+            : "Esta rota não tem reserva na lista; se o promotor não aceitar, você é avisado para acionar um reserva."}
+        </p>
+        <label className="flex items-start gap-2 rounded-md border p-3 font-normal">
+          <input
+            type="checkbox"
+            className="mt-0.5 size-4 w-4 shrink-0 p-0"
+            checked={withSupply}
+            onChange={(e) => setWithSupply(e.target.checked)}
+          />
+          <span>
+            <span className="block text-xs font-medium">
+              Gerar despacho automático de entrega de material
+            </span>
+            <span className="mt-1.5 block text-[11px] text-muted-foreground">
+              {route?.quantity.toLocaleString("pt-BR")} panfletos • de {origin?.name ?? "estoque"}{" "}
+              até o centro da cerca {fence?.name ?? ""} • entregar até{" "}
+              {route ? supplyDeadline(route.start) : ""} de {route ? shortDate(route.date) : ""}
+            </span>
+          </span>
+        </label>
+        <Button
+          onClick={() => {
+            if (!route) return;
+            const orderId = publishRoute(route.id, withSupply);
+            setPublishing(false);
+            toast.success(
+              orderId
+                ? `Rota publicada • ${route.promoter} notificado • Pedido #${orderId} na fila do despacho`
+                : `Rota publicada • ${route.promoter} notificado no aplicativo`,
+            );
+          }}
+        >
+          <Send />
+          Confirmar publicação
+        </Button>
+      </DemoModal>
+      <DemoModal
+        title={`Escolher promotor para a rota #${route?.id ?? ""}`}
+        description={`O novo promotor recebe o convite e o prazo de ${ACCEPT_TIMEOUT_MIN} min volta a contar.`}
         open={reassign}
         onClose={() => setReassign(false)}
       >
-        <p className="text-xs text-muted-foreground">
-          O novo promotor recebe a notificação e o prazo de resposta volta a contar.
-        </p>
         {everyone
           .filter((p) => p !== route?.promoter)
           .map((p) => (
@@ -395,7 +604,7 @@ export function FlyerRoutesPage() {
                 if (!route) return;
                 reassignRoute(route.id, p);
                 setReassign(false);
-                toast.success(`Rota #${route.id} reatribuída para ${p}`);
+                toast.success(`Rota #${route.id} enviada para ${p}`);
               }}
             >
               {p}

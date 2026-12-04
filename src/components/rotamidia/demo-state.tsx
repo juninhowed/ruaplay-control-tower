@@ -9,7 +9,7 @@ import {
   type Agent,
   type TV,
 } from "./demo-data";
-import { hubs, polos, createHub, createPolo, type Hub, type Polo } from "./network-data";
+import { hubs, polos, createHub, createPolo, project, type Hub, type Polo } from "./network-data";
 function useDemoValue() {
   const [agents, setAgents] = useState<Agent[]>(initialAgents);
   const [tvs, setTVs] = useState<TV[]>(initialTVs);
@@ -74,9 +74,35 @@ function useDemoValue() {
       },
     ]);
     setPolo(created.polo);
+    // Localiza o endereço informado para posicionar a unidade na rua correta.
+    void fetch(
+      `https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=br&q=${encodeURIComponent(`${created.address}, ${created.city}, PR`)}`,
+    )
+      .then((r) => r.json())
+      .then((found: { lat?: string; lon?: string }[]) => {
+        const hit = found[0];
+        if (!hit?.lat || !hit.lon) return;
+        const spot = project(Number(hit.lat), Number(hit.lon));
+        setNetworkHubs((current) =>
+          current.map((h) => (h.id === created.id ? { ...h, ...spot } : h)),
+        );
+      })
+      .catch(() => undefined);
     return created;
   }
-  const fieldOps = useFieldOps({ agents, setAgents, orders, setOrders });
+  const fieldOps = useFieldOps({
+    agents,
+    setAgents,
+    orders,
+    setOrders,
+    hubs: networkHubs,
+    tick: trackingTick,
+    notify: (title, body) =>
+      setAlerts((list) => [
+        { id: Date.now(), title, body, time: "Agora", kind: "warning", resolved: false },
+        ...list,
+      ]),
+  });
   return {
     ...fieldOps,
     networkHubs,

@@ -280,7 +280,7 @@ export function StockPage() {
                       const result = dispatchRequest(r.id);
                       if (result)
                         toast.success(
-                          `Pedido #${result.orderId} despachado para ${result.courier} • Simulação`,
+                          `Pedido #${result.orderId} despachado para ${result.courier}`,
                         );
                       else toast.error("Nenhum motoboy online disponível para este despacho.");
                     }}

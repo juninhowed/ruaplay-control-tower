@@ -6,12 +6,12 @@ export const Route = createFileRoute("/player")({
       { title: "Player de TV | Ruaplay" },
       {
         name: "description",
-        content: "Demonstração do pareamento e da exibição de conteúdo nas telas Ruaplay.",
+        content: "Pareamento e exibição de conteúdo nas telas Ruaplay.",
       },
       { property: "og:title", content: "Player de TV | Ruaplay" },
       {
         property: "og:description",
-        content: "Demonstração do pareamento e da exibição de conteúdo nas telas Ruaplay.",
+        content: "Pareamento e exibição de conteúdo nas telas Ruaplay.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

@@ -107,7 +107,7 @@ export function ReportsPage() {
               2026
             </span>
           </div>
-          <span className="text-[9px] text-muted-foreground">Histórico demonstrativo</span>
+          <span className="text-[9px] text-muted-foreground">Histórico</span>
         </div>
         <div className="grid items-end gap-3 sm:grid-cols-2 xl:grid-cols-[1fr_1.2fr_1.2fr_1fr_auto]">
           <label>
@@ -261,8 +261,8 @@ export function ReportsPage() {
         <FinanceReport {...props} />
       )}
       <p className="mt-6 border-t pt-4 text-[10px] text-muted-foreground">
-        Dados fictícios • Histórico de análise independente dos registros do dia • Nenhum dado real
-        de localização é coletado.
+        Histórico de análise independente dos registros do dia • Nenhum dado real de localização é
+        coletado.
       </p>
       <DemoModal
         title={`Exportação ${exportType}`}
@@ -274,8 +274,8 @@ export function ReportsPage() {
           <p>Prévia de {tab} preparada.</p>
         </div>
         <p className="text-sm text-muted-foreground">
-          Exportação demonstrativa com {rows.length} registros e os filtros selecionados. Nenhum
-          arquivo {exportType} real foi gerado.
+          Exportação com {rows.length} registros e os filtros selecionados. Nenhum arquivo{" "}
+          {exportType} real foi gerado.
         </p>
         <Button onClick={() => setExportType("")}>Concluir</Button>
       </DemoModal>

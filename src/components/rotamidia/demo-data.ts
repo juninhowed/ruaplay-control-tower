@@ -5,7 +5,11 @@ import agent3 from "@/assets/agent-3.asset.json";
 import agent4 from "@/assets/agent-4.asset.json";
 import agent5 from "@/assets/agent-5.asset.json";
 import field from "@/assets/field.asset.json";
-import { hubs, polos, createNetworkOrder, type NetworkOrder } from "./network-data";
+import { hubs, polos, getHub, createNetworkOrder, type NetworkOrder } from "./network-data";
+function near(hubId: string, dx: number, dy: number) {
+  const hub = getHub(hubId);
+  return { x: (hub?.x ?? 400) + dx, y: (hub?.y ?? 215) + dy };
+}
 export const fieldPhoto = field.url;
 export type Agent = {
   id: number;
@@ -28,8 +32,7 @@ export const initialAgents: Agent[] = [
     shift: "08:00 – 17:00",
     cnh: "20/08/2027",
     photo: agent0.url,
-    x: 165,
-    y: 218,
+    ...near("araucaria", 6, -3),
     hubId: "araucaria",
   },
   {
@@ -40,8 +43,7 @@ export const initialAgents: Agent[] = [
     shift: "09:00 – 18:00",
     cnh: "Não se aplica",
     photo: agent1.url,
-    x: 107,
-    y: 250,
+    ...near("araucaria", 3, 1.5),
     hubId: "araucaria",
   },
   {
@@ -52,8 +54,7 @@ export const initialAgents: Agent[] = [
     shift: "08:00 – 17:00",
     cnh: "12/10/2026",
     photo: agent2.url,
-    x: 309,
-    y: 230,
+    ...near("cic", 4, 2),
     hubId: "cic",
   },
   {
@@ -64,8 +65,7 @@ export const initialAgents: Agent[] = [
     shift: "10:00 – 19:00",
     cnh: "Não se aplica",
     photo: agent3.url,
-    x: 517,
-    y: 101,
+    ...near("centro", 0.3, 0.2),
     hubId: "centro",
   },
   {
@@ -76,8 +76,7 @@ export const initialAgents: Agent[] = [
     shift: "08:00 – 17:00",
     cnh: "14/03/2028",
     photo: agent4.url,
-    x: 461,
-    y: 331,
+    ...near("eucaliptos", 3, -2),
     hubId: "eucaliptos",
   },
   {
@@ -88,8 +87,7 @@ export const initialAgents: Agent[] = [
     shift: "14:00 – 22:00",
     cnh: "18/11/2025",
     photo: agent5.url,
-    x: 475,
-    y: 169,
+    ...near("palladium", 2, 1),
     hubId: "palladium",
   },
 ];
@@ -198,7 +196,7 @@ export const initialOrders: NetworkOrder[] = [
     "Entrega de acessórios • 2 volumes",
     "2,1 km",
     "9 min",
-    "Em entrega",
+    "Em trânsito",
     "Carlos Santos",
   ),
   createNetworkOrder(
@@ -253,7 +251,7 @@ export const points = [
   },
 ];
 export function nextDeliveryStatus(status: string) {
-  return status === "Em coleta" ? "Em entrega" : status === "Em entrega" ? "Concluído" : status;
+  return status === "Em coleta" ? "Em trânsito" : status === "Em trânsito" ? "Entregue" : status;
 }
 export const chartData = [
   { day: "Seg", panfletos: 2200, km: 124, entregas: 48, permanencia: 6.4 },

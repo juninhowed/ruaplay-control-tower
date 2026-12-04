@@ -299,7 +299,7 @@ export function AgentHomeExtras({
 }) {
   const { flyerRoutes, announcements } = useDemo();
   const mine = flyerRoutes.filter((r) => r.promoter === name);
-  const offers = mine.filter((r) => r.status === "Aguardando resposta");
+  const offers = mine.filter((r) => r.status === "Aguardando aceite");
   const accepted = mine.filter((r) => r.status === "Aceita");
   const notices = announcements.filter(
     (a) => a.group === "Todos" || a.group === (role === "Motoboy" ? "Motoboys" : "Promotores"),
@@ -391,7 +391,7 @@ export function RouteScreen({ route, onBack }: { route: FlyerRoute; onBack: () =
         </Button>
       </div>
     );
-  if (route.status !== "Aguardando resposta")
+  if (route.status !== "Aguardando aceite")
     return (
       <div className="mt-10 text-center">
         <h2 className="text-lg font-semibold">Rota {route.status.toLowerCase()}</h2>
@@ -408,7 +408,7 @@ export function RouteScreen({ route, onBack }: { route: FlyerRoute; onBack: () =
       <h2 className="mt-2 text-lg font-semibold">Rota de amanhã • {shortDate(route.date)}</h2>
       <p className="mt-1 text-[10px] font-medium text-warning">Responda até {route.deadline}</p>
       <div className="mt-3">
-        <OperationMap compact hideAgents pins={points} />
+        <OperationMap compact hideAgents pins={points} fenceIds={[route.fenceId]} />
       </div>
       <ol className="mt-3 space-y-2">
         {points.map((p, i) => (

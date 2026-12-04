@@ -701,7 +701,7 @@ export function TVReport({ rows, previous, filters, select, selectHour, compare 
   const points = groupReport(rows, previous, "hubId");
   return (
     <div className="grid gap-5 lg:grid-cols-2 report-enter">
-      <ReportPanel title="Exibições por anúncio" note="Proof of Play • histórico simulado">
+      <ReportPanel title="Exibições por anúncio" note="Proof of Play • histórico">
         <ReportChart
           data={campaigns.map((c, i) => ({
             ...c,

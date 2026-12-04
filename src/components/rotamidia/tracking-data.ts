@@ -51,8 +51,8 @@ export function livePosition(agent: Agent, tick: number) {
     return { x: agent.x, y: agent.y };
   const phase = Math.floor(tick / 4) * 0.35 + agent.id;
   return {
-    x: agent.x + Math.sin(phase) * (agent.role === "Motoboy" ? 26 : 7),
-    y: agent.y + Math.cos(phase) * (agent.role === "Motoboy" ? 8 : 5),
+    x: agent.x + Math.sin(phase) * (agent.role === "Motoboy" ? 10 : 0.25),
+    y: agent.y + Math.cos(phase) * (agent.role === "Motoboy" ? 4 : 0.2),
   };
 }
 export function telemetry(agent: Agent, tick: number) {
@@ -77,7 +77,7 @@ export function historyFor(agent: Agent, date: string): TrackPoint[] {
   const x = hub?.x ?? agent.x;
   const y = hub?.y ?? agent.y;
   const variation = Number(date.slice(-2)) % 3;
-  const scale = agent.role === "Motoboy" ? 1 : 0.24;
+  const scale = agent.role === "Motoboy" ? 1 : 0.03;
   const street = hub?.address ?? "Av. Dr. Vítor do Amaral";
   return [
     { x, y, minute: 480, speed: 0, street, stopMinutes: 8 },
@@ -94,7 +94,7 @@ export function historyFor(agent: Agent, date: string): TrackPoint[] {
       y: y - (36 + variation * 5) * scale,
       minute: 500,
       speed: 35,
-      street: "Cruzamento de apoio • trajeto ilustrativo",
+      street: "Cruzamento de apoio",
       stopMinutes: 12,
     },
     {
@@ -127,7 +127,7 @@ export function historyFor(agent: Agent, date: string): TrackPoint[] {
 export function summarizeTrack(points: TrackPoint[]) {
   const km = points.reduce((sum, p, i) => {
     const prev = points[i - 1];
-    return sum + (prev ? Math.hypot(p.x - prev.x, p.y - prev.y) * 0.025 : 0);
+    return sum + (prev ? Math.hypot(p.x - prev.x, p.y - prev.y) * 0.075 : 0);
   }, 0);
   const stopped = points.reduce((sum, p) => sum + p.stopMinutes, 0);
   const duration = (points.at(-1)?.minute ?? 0) - (points[0]?.minute ?? 0);

@@ -1,10 +1,32 @@
-import { useState, type Dispatch, type SetStateAction } from "react";
+import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
+import { toast } from "sonner";
 import type { Agent } from "./demo-data";
-import { createNetworkOrder, findNearestAvailableAgent, type NetworkOrder } from "./network-data";
+import {
+  createNetworkOrder,
+  dispatchProgress,
+  estimateTrip,
+  formatKm,
+  getHub,
+  orderEndpoints,
+  rankCouriers,
+  findNearestAvailableAgent,
+  type Hub,
+  type NetworkOrder,
+} from "./network-data";
 import {
   CENTRAL_STOCK_HUB,
   applyDelivery,
+  escalateRoute,
   initialAnnouncements,
+  initialFences,
+  inviteNext,
+  isAcceptExpired,
+  nextReserve,
+  polygonCentroid,
+  reservePromoters,
+  supplyDeadline,
+  supplyOrigin,
+  type Fence,
   initialMaterials,
   initialMovements,
   initialRequests,
@@ -23,7 +45,12 @@ export function useFieldOps(deps: {
   setAgents: Dispatch<SetStateAction<Agent[]>>;
   orders: NetworkOrder[];
   setOrders: Dispatch<SetStateAction<NetworkOrder[]>>;
+  hubs: Hub[];
+  tick: number;
+  notify: (title: string, body: string) => void;
 }) {
+  const { tick, hubs } = deps;
+  const [fences, setFences] = useState(initialFences);
   const [materials, setMaterials] = useState(initialMaterials);
   const [stockRows, setStockRows] = useState(initialStockRows);
   const [requests, setRequests] = useState(initialRequests);
@@ -138,8 +165,11 @@ export function useFieldOps(deps: {
     const request = requests.find((r) => r.id === id);
     if (!request || request.status !== "Aprovada") return undefined;
     const origin = request.hubId === CENTRAL_STOCK_HUB ? "fazendinha" : CENTRAL_STOCK_HUB;
-    const courier = findNearestAvailableAgent(deps.agents, origin);
+    const courier = findNearestAvailableAgent(deps.agents, origin, hubs);
     if (!courier) return undefined;
+    const a = getHub(origin, hubs);
+    const b = getHub(request.hubId, hubs);
+    const trip = a && b ? estimateTrip(a, b) : undefined;
     const orderId = Math.max(1000, ...deps.orders.map((o) => o.id)) + 1;
     const material = materials.find((m) => m.id === request.materialId);
     deps.setOrders((list) => [
@@ -149,10 +179,11 @@ export function useFieldOps(deps: {
         origin,
         request.hubId,
         `Reposição de panfletos • ${request.quantity.toLocaleString("pt-BR")} unidades • ${request.promoter}`,
-        "6,0 km",
-        "19 min",
+        trip ? formatKm(trip.km) : "A estimar",
+        trip ? `${trip.minutes} min` : "A estimar",
         "Em coleta",
         courier.name,
+        hubs,
       ),
     ]);
     deps.setAgents((list) =>
@@ -182,34 +213,103 @@ export function useFieldOps(deps: {
     );
     if (request.orderId)
       deps.setOrders((list) =>
-        list.map((o) => (o.id === request.orderId ? { ...o, status: "Concluído" } : o)),
+        list.map((o) => (o.id === request.orderId ? { ...o, status: "Entregue" } : o)),
       );
+  }
+  function addFence(input: Omit<Fence, "id">) {
+    const fence = { ...input, id: `c${Date.now()}` };
+    setFences((list) => [...list, fence]);
+    return fence;
+  }
+  function updateFence(id: string, patch: Partial<Omit<Fence, "id">>) {
+    setFences((list) => list.map((f) => (f.id === id ? { ...f, ...patch } : f)));
   }
   function updateRoute(id: number, patch: Partial<FlyerRoute>) {
     setFlyerRoutes((list) => list.map((r) => (r.id === id ? { ...r, ...patch } : r)));
   }
-  function addRoute(route: Omit<FlyerRoute, "id" | "status" | "reminders">) {
+  function addRoute(route: Omit<FlyerRoute, "id" | "status" | "reminders" | "tried">) {
+    const id = Math.max(300, ...flyerRoutes.map((r) => r.id)) + 1;
     setFlyerRoutes((list) => [
       ...list,
-      {
-        ...route,
-        id: Math.max(300, ...list.map((r) => r.id)) + 1,
-        status: "Rascunho",
-        reminders: 0,
-      },
+      { ...route, id, status: "Rascunho", reminders: 0, tried: [] },
     ]);
+    return id;
   }
   function assignRoute(id: number, promoter: string) {
     updateRoute(id, { promoter });
   }
-  function publishRoute(id: number) {
-    updateRoute(id, { status: "Aguardando resposta" });
+  /** Cria o pedido de entrega do material da rota na fila do despacho. */
+  function createSupplyOrder(route: FlyerRoute) {
+    const fence = fences.find((f) => f.id === route.fenceId);
+    if (!fence) return undefined;
+    const origin = supplyOrigin(fence.hubId);
+    const base = getHub(origin, hubs);
+    const dest = polygonCentroid(fence.polygon);
+    const trip = base ? estimateTrip(base, dest) : undefined;
+    const orderId = Math.max(1000, ...deps.orders.map((o) => o.id)) + 1;
+    const deadline = `${supplyDeadline(route.start)} de ${route.date.slice(0, 5)}`;
+    deps.setOrders((list) => [
+      ...list,
+      {
+        ...createNetworkOrder(
+          orderId,
+          origin,
+          fence.hubId,
+          `Rota #${route.id} • ${route.quantity.toLocaleString("pt-BR")} panfletos • ${route.promoter}`,
+          trip ? formatKm(trip.km) : "A estimar",
+          trip ? `${trip.minutes} min` : "A estimar",
+          "Pendente",
+          "Não atribuído",
+          hubs,
+        ),
+        destination: `Cerca ${fence.name}`,
+        kind: "Abastecimento Panfletagem",
+        routeId: route.id,
+        dest,
+        load: route.quantity,
+        deadline,
+      },
+    ]);
+    return orderId;
+  }
+  /** Publica e notifica; com `supply`, já gera o despacho do material. */
+  function publishRoute(id: number, supply = false) {
+    const route = flyerRoutes.find((r) => r.id === id);
+    if (!route) return undefined;
+    const orderId = supply && !route.supplyOrderId ? createSupplyOrder(route) : undefined;
+    updateRoute(id, {
+      status: "Aguardando aceite",
+      publishedTick: tick,
+      ...(orderId ? { supplyOrderId: orderId } : {}),
+    });
+    return orderId;
+  }
+  /** Gera o despacho do material de uma rota já publicada. */
+  function requestSupply(id: number) {
+    const route = flyerRoutes.find((r) => r.id === id);
+    if (!route || route.supplyOrderId) return undefined;
+    const orderId = createSupplyOrder(route);
+    if (orderId) updateRoute(id, { supplyOrderId: orderId });
+    return orderId;
   }
   function acceptRoute(id: number, acceptedAt: string) {
     updateRoute(id, { status: "Aceita", acceptedAt });
   }
+  function announceEscalation(before: FlyerRoute, after: FlyerRoute, cause: string) {
+    const invited = after.status === "Aguardando aceite";
+    const title = `Rota #${before.id}: ${before.promoter} ${cause}`;
+    const body = invited
+      ? `Convite enviado automaticamente ao reserva ${after.promoter}.`
+      : "Sem reserva disponível na lista. Acione um reserva manualmente.";
+    deps.notify(title, body);
+    (invited ? toast.info : toast.warning)(title, { description: body });
+  }
   function refuseRoute(id: number, reason: string) {
-    updateRoute(id, { status: "Recusada", reason: reason.trim() });
+    const route = flyerRoutes.find((r) => r.id === id);
+    if (!route) return;
+    const next = escalateRoute(route, tick, "Recusada", reason.trim());
+    setFlyerRoutes((list) => list.map((r) => (r.id === id ? next : r)));
+    announceEscalation(route, next, "recusou");
   }
   function remindRoute(id: number) {
     setFlyerRoutes((list) =>
@@ -217,14 +317,80 @@ export function useFieldOps(deps: {
     );
   }
   function reassignRoute(id: number, promoter: string) {
-    setFlyerRoutes((list) =>
-      list.map((r) => {
-        if (r.id !== id) return r;
-        const { reason: _reason, acceptedAt: _acceptedAt, ...rest } = r;
-        return { ...rest, promoter, status: "Aguardando resposta", reminders: 0 };
-      }),
-    );
+    setFlyerRoutes((list) => list.map((r) => (r.id === id ? inviteNext(r, promoter, tick) : r)));
   }
+  /** Ação rápida: convida o próximo reserva (da rota ou da lista geral). */
+  function callReserve(id: number) {
+    const route = flyerRoutes.find((r) => r.id === id);
+    if (!route) return undefined;
+    const name =
+      nextReserve(route) ??
+      reservePromoters
+        .map((r) => r.name)
+        .find((n) => n !== route.promoter && !route.tried.includes(n));
+    if (!name) return undefined;
+    reassignRoute(id, name);
+    return name;
+  }
+  /** Aciona o motoboy online mais próximo da coleta (ou o escolhido). */
+  function dispatchOrder(orderId: number, agentId?: number) {
+    const order = deps.orders.find((o) => o.id === orderId);
+    const pickup = order ? getHub(order.originHub, hubs) : undefined;
+    if (!order || !pickup || order.status !== "Pendente") return undefined;
+    const ranked = rankCouriers(deps.agents, pickup);
+    const courier = (agentId === undefined ? ranked[0] : ranked.find((r) => r.agent.id === agentId))
+      ?.agent;
+    if (!courier) return undefined;
+    deps.setOrders((list) =>
+      list.map((o) =>
+        o.id === orderId
+          ? { ...o, status: "Em coleta", agent: courier.name, dispatchedTick: tick }
+          : o,
+      ),
+    );
+    deps.setAgents((list) =>
+      list.map((a) => (a.id === courier.id ? { ...a, status: "Em rota" } : a)),
+    );
+    return courier.name;
+  }
+  // Relógio da operação: prazo de aceite das rotas e andamento dos pedidos despachados.
+  useEffect(() => {
+    const expired = flyerRoutes.filter((r) => isAcceptExpired(r, tick));
+    if (expired.length) {
+      setFlyerRoutes((list) =>
+        list.map((r) => (isAcceptExpired(r, tick) ? escalateRoute(r, tick, "Sem resposta") : r)),
+      );
+      expired.forEach((r) =>
+        announceEscalation(r, escalateRoute(r, tick, "Sem resposta"), "não respondeu em 15 min"),
+      );
+    }
+    const moving = deps.orders.filter(
+      (o) =>
+        o.dispatchedTick !== undefined &&
+        o.status !== "Entregue" &&
+        dispatchProgress(tick - o.dispatchedTick) !== o.status,
+    );
+    if (!moving.length) return;
+    deps.setOrders((list) =>
+      list.map((o) =>
+        moving.some((m) => m.id === o.id) && o.dispatchedTick !== undefined
+          ? { ...o, status: dispatchProgress(tick - o.dispatchedTick) }
+          : o,
+      ),
+    );
+    moving
+      .filter((o) => dispatchProgress(tick - (o.dispatchedTick ?? tick)) === "Entregue")
+      .forEach((o) => {
+        const end = orderEndpoints(o, hubs)?.to;
+        deps.setAgents((list) =>
+          list.map((a) =>
+            a.name === o.agent ? { ...a, status: "Online", ...(end ? end : {}) } : a,
+          ),
+        );
+        toast.success(`Pedido #${o.id} entregue por ${o.agent}`);
+      });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tick]);
   function sendAnnouncement(input: Omit<Announcement, "id" | "time">) {
     setAnnouncements((list) => [{ ...input, id: list.length + 1, time: "Agora" }, ...list]);
   }
@@ -234,6 +400,12 @@ export function useFieldOps(deps: {
     requests,
     movements,
     flyerRoutes,
+    fences,
+    addFence,
+    updateFence,
+    callReserve,
+    requestSupply,
+    dispatchOrder,
     announcements,
     addMaterial,
     addEntry,

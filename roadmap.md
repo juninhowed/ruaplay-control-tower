@@ -1,5 +1,13 @@
 # Ruaplay
 
+- [x] Cercas compartilhadas e unificadas ao fluxo de Rotas de Panfletagem (escolher ou desenhar na nova rota).
+- [x] Aceite com prazo de 15 min e convite automático ao 1º reserva; lista de reservas por prioridade.
+- [x] Despacho automático de material ao publicar rota, com tag de abastecimento e prazo 30 min antes.
+- [x] Despacho: distância calculada, motoboys por proximidade e status Pendente → Em coleta → Em trânsito → Entregue.
+- [x] Torre de Controle: cercas e pinos por situação no mapa, painel de ações rápidas.
+- [x] Mapa com ruas reais e distâncias por trajeto de rua; posições dos agentes seguem de exemplo e sem nuvem (decisão do usuário).
+- [x] Remover textos de modo demonstrativo; manter protótipo sem banco (escolha do usuário).
+
 - [x] Cadastrar novos polos e unidades na sessão e integrá-los aos filtros, mapa, despacho e TVs.
 
 - [x] Redesenhar Relatórios e BI: seis abas, filtros globais e seleção cruzada.

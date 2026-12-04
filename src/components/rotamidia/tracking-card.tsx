@@ -54,9 +54,7 @@ export function TrackingCard() {
           </span>
           <span className="text-muted-foreground">Há {data.age} s</span>
         </div>
-        <p className="mb-3 text-[10px] text-muted-foreground">
-          Última atualização há {data.age} s • Posição simulada
-        </p>
+        <p className="mb-3 text-[10px] text-muted-foreground">Última atualização há {data.age} s</p>
         <div className="flex gap-2">
           <Button asChild size="sm" className="flex-1 text-[10px]">
             <Link to="/rastreamento">
@@ -85,7 +83,7 @@ export function TrackingCard() {
           onSubmit={(e) => {
             e.preventDefault();
             if (!message.trim()) return;
-            toast.success(`Mensagem simulada para ${agent.name}: ${message}`);
+            toast.success(`Mensagem para ${agent.name}: ${message}`);
             setMessage("");
             setMessageOpen(false);
           }}
@@ -102,7 +100,7 @@ export function TrackingCard() {
           </label>
           <Button type="submit">
             <Send />
-            Enviar na demonstração
+            Enviar
           </Button>
         </form>
       </DemoModal>

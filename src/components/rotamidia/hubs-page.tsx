@@ -120,7 +120,7 @@ export function HubsPage() {
         )}
       </div>
       <p className="mt-5 text-[10px] text-muted-foreground">
-        Cadastros e alterações são demonstrativos e permanecem apenas nesta sessão.
+        Novas unidades e polos entram nos filtros, no mapa, no despacho e nas TVs.
       </p>
 
       <DemoModal title="Cadastrar novo polo" open={modal === "polo"} onClose={() => setModal(null)}>
@@ -134,7 +134,7 @@ export function HubsPage() {
               description: String(data.get("description") ?? ""),
             });
             setModal(null);
-            toast.success(`Polo ${created.name} cadastrado na demonstração`);
+            toast.success(`Polo ${created.name} cadastrado`);
           }}
         >
           <label>
@@ -211,7 +211,8 @@ export function HubsPage() {
             <input required name="closing" type="time" defaultValue="20:00" />
           </label>
           <p className="rounded-md bg-accent p-3 text-[11px] text-muted-foreground">
-            A unidade entra no mapa, no despacho e nas TVs. A posição no mapa é ilustrativa.
+            A unidade entra no mapa, no despacho e nas TVs. A posição no mapa é localizada pelo
+            endereço.
           </p>
           <Button type="submit">
             <Plus />
@@ -266,7 +267,8 @@ export function HubsPage() {
               </Button>
               <Button asChild variant="outline">
                 <Link
-                  to="/pontos"
+                  to="/rotas-panfletagem"
+                  search={{ aba: "cercas" }}
                   onClick={() => {
                     setPolo(hub.polo);
                     setSelectedHub(null);

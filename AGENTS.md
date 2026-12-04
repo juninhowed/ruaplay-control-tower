@@ -36,9 +36,12 @@ use the editor.
 - Keep each content view in its own TanStack file route and use a shared root shell; navigation must remain typed and directly addressable.
 - Keep operational demo data in a shared React context and transient feature state locally; this prototype intentionally has no backend or browser persistence.
 - Define all visual colors, map styling and device layouts in the global semantic design system; both themes must use the same roles.
-- Use react-zoom-pan-pinch for illustrative maps and local mock transitions for device capabilities; no map API, location tracking or device permissions are needed.
+- Render operational maps with Leaflet/OpenStreetMap through the client-only OperationMap wrapper and get road distances from road-route; agent positions stay mocked and no device location is read. react-zoom-pan-pinch remains only for the reports diagram.
+- Keep every operational position in the projected x/y plane defined in network-data (project/unproject, KM_PER_UNIT); distance, fence and proximity rules must use that plane so they stay independent of the map renderer.
 - Use the shared network-data module as the source of hub identities, addresses and pole membership; orders, screens and regional filters must resolve the same hub IDs.
 - Keep simulated telemetry and replay calculations in tracking-data, separate from dispatch positions; the demo clock must not change operational hub assignments.
 - Share tracking preferences, consent and location-access audit in DemoProvider; privacy views must reflect the same session-only policy.
-- Keep leaflet stock, replenishment requests, flyer routes and announcements in the field-ops modules (pure rules in field-ops-data, actions in field-ops-state) exposed through DemoProvider; the dashboard and the agent app must read and change the same records.
+- Keep leaflet stock, replenishment requests, virtual fences, flyer routes (acceptance timeout, reserve escalation, supply orders) and announcements in the field-ops modules (pure rules in field-ops-data, actions in field-ops-state) exposed through DemoProvider; the dashboard and the agent app must read and change the same records.
 - Keep historical BI facts and aggregation/filter rules in reports-data, separate from live operational records; every report visualization must use the same filtered historical slice so cross-filtering stays consistent.
+- Drive time-based automation (acceptance timeout, dispatched-order progress) from the shared operation clock inside field-ops-state; pages must not run their own timers for these rules.
+- Fences are created and edited inside the Panfletagem e Cercas view (/rotas-panfletagem); /pontos only redirects there.

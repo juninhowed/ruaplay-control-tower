@@ -20,11 +20,11 @@ describe("Demonstração RotaMídia", () => {
     expect(isExpiredLicense("Não se aplica")).toBe(false);
   });
   it("moves a collected delivery to delivery in progress", () => {
-    expect(nextDeliveryStatus("Em coleta")).toBe("Em entrega");
+    expect(nextDeliveryStatus("Em coleta")).toBe("Em trânsito");
   });
   it("moves a delivered order to completed", () => {
-    expect(nextDeliveryStatus("Em entrega")).toBe("Concluído");
-    expect(nextDeliveryStatus("Concluído")).toBe("Concluído");
+    expect(nextDeliveryStatus("Em trânsito")).toBe("Entregue");
+    expect(nextDeliveryStatus("Entregue")).toBe("Entregue");
   });
   it("keeps leaflet counters nonnegative", () => {
     expect(changeLeaflets(250, 50)).toBe(300);

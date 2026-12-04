@@ -6,12 +6,12 @@ export const Route = createFileRoute("/agente")({
       { title: "App do Agente | Ruaplay" },
       {
         name: "description",
-        content: "Demonstração do aplicativo de campo para promotores e motoboys.",
+        content: "Aplicativo de campo para promotores e motoboys.",
       },
       { property: "og:title", content: "App do Agente | Ruaplay" },
       {
         property: "og:description",
-        content: "Demonstração do aplicativo de campo para promotores e motoboys.",
+        content: "Aplicativo de campo para promotores e motoboys.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

@@ -1,3 +1,34 @@
+/** Escala do mapa: 1 unidade de coordenada = 75 m no terreno. */
+export const KM_PER_UNIT = 0.075;
+const MAP_ORIGIN = { lat: -25.55, lng: -49.32 };
+const KM_PER_DEG_LAT = 111.2;
+const KM_PER_DEG_LNG = 100.4;
+export type MapPoint = { x: number; y: number };
+/** Converte latitude/longitude reais para as coordenadas planas usadas na operação. */
+export function project(lat: number, lng: number): MapPoint {
+  return {
+    x: 400 + ((lng - MAP_ORIGIN.lng) * KM_PER_DEG_LNG) / KM_PER_UNIT,
+    y: 215 - ((lat - MAP_ORIGIN.lat) * KM_PER_DEG_LAT) / KM_PER_UNIT,
+  };
+}
+export function unproject(point: MapPoint): [number, number] {
+  return [
+    MAP_ORIGIN.lat - ((point.y - 215) * KM_PER_UNIT) / KM_PER_DEG_LAT,
+    MAP_ORIGIN.lng + ((point.x - 400) * KM_PER_UNIT) / KM_PER_DEG_LNG,
+  ];
+}
+/** Distância em linha reta, em km. */
+export function distanceKm(a: MapPoint, b: MapPoint) {
+  return Math.hypot(a.x - b.x, a.y - b.y) * KM_PER_UNIT;
+}
+export function formatKm(km: number) {
+  return `${km.toFixed(1).replace(".", ",")} km`;
+}
+/** Estimativa de percurso por ruas (fator 1,3 sobre a linha reta) a 28 km/h, mais 3 min de parada. */
+export function estimateTrip(a: MapPoint, b: MapPoint) {
+  const km = distanceKm(a, b) * 1.3;
+  return { km, minutes: Math.round((km / 28) * 60) + 3 };
+}
 export type Polo = {
   id: string;
   name: string;
@@ -53,8 +84,7 @@ export const hubs: Hub[] = [
     polo: "araucaria",
     closing: "20:00",
     rating: "5,0",
-    x: 138,
-    y: 241,
+    ...project(-25.5802, -49.3961),
     media: "Comércio central e serviços locais",
     operation: "Base de despacho e reposição para ações no Centro.",
   },
@@ -67,8 +97,7 @@ export const hubs: Hub[] = [
     polo: "araucaria",
     closing: "20:00",
     rating: "5,0",
-    x: 204,
-    y: 190,
+    ...project(-25.5519, -49.3942),
     media: "Promoções direcionadas ao bairro",
     operation: "Ligação de motorádio com a base de Araucária.",
   },
@@ -81,8 +110,7 @@ export const hubs: Hub[] = [
     polo: "sul",
     closing: "20:00",
     rating: "5,0",
-    x: 325,
-    y: 157,
+    ...project(-25.4774, -49.3345),
     media: "Campanhas de bairro e trânsito de passagem",
     operation: "Ponte entre Araucária, CIC e Portão.",
   },
@@ -95,8 +123,7 @@ export const hubs: Hub[] = [
     polo: "sul",
     closing: "20:00",
     rating: "4,9",
-    x: 282,
-    y: 224,
+    ...project(-25.5112, -49.326),
     media: "Mensagens de alto volume para o público da CIC",
     operation: "Base para o entorno industrial e conexões com o Sul.",
   },
@@ -109,8 +136,7 @@ export const hubs: Hub[] = [
     polo: "sul",
     closing: "20:00",
     rating: "4,9",
-    x: 499,
-    y: 230,
+    ...project(-25.5361, -49.2719),
     media: "Varejo de rua e transporte local",
     operation: "Corredor comercial da Rua Izaac Ferreira da Cruz.",
   },
@@ -123,8 +149,7 @@ export const hubs: Hub[] = [
     polo: "sul",
     closing: "20:00",
     rating: "5,0",
-    x: 570,
-    y: 224,
+    ...project(-25.5458, -49.2575),
     media: "Promoções segmentadas por bairro",
     operation: "Malha curta com Izaac e Xapinhal.",
   },
@@ -137,8 +162,7 @@ export const hubs: Hub[] = [
     polo: "sul",
     closing: "20:00",
     rating: "5,0",
-    x: 535,
-    y: 284,
+    ...project(-25.5334, -49.2743),
     media: "Ofertas relâmpago e serviços da rede",
     operation: "Apoio à panfletagem no entorno e entregas rápidas.",
   },
@@ -151,8 +175,7 @@ export const hubs: Hub[] = [
     polo: "sul",
     closing: "20:00",
     rating: "4,9",
-    x: 624,
-    y: 293,
+    ...project(-25.5578, -49.2556),
     media: "Comércio local e fluxo de bairro",
     operation: "Conexão entre Sítio Cercado e Fazenda Rio Grande.",
   },
@@ -165,8 +188,7 @@ export const hubs: Hub[] = [
     polo: "sul",
     closing: "20:00",
     rating: "4,9",
-    x: 438,
-    y: 351,
+    ...project(-25.6494, -49.3069),
     media: "Campanhas de alta visibilidade na Av. Brasil",
     operation: "Entregas e ações no entorno da Av. Brasil.",
   },
@@ -179,8 +201,7 @@ export const hubs: Hub[] = [
     polo: "sul",
     closing: "20:00",
     rating: "4,9",
-    x: 359,
-    y: 363,
+    ...project(-25.6718, -49.3561),
     media: "Campanhas locais para Santa Terezinha",
     operation: "Rota circular com Eucaliptos para reposição de panfletos.",
   },
@@ -193,8 +214,7 @@ export const hubs: Hub[] = [
     polo: "centro",
     closing: "20:00",
     rating: "4,9",
-    x: 484,
-    y: 83,
+    ...project(-25.4317, -49.2716),
     media: "Campanhas institucionais e ofertas rápidas",
     operation: "Alto fluxo de pedestres e transporte urbano.",
   },
@@ -207,8 +227,7 @@ export const hubs: Hub[] = [
     polo: "centro",
     closing: "23:00",
     rating: "5,0",
-    x: 453,
-    y: 153,
+    ...project(-25.4779, -49.2909),
     media: "Mídia interna junto à praça de alimentação",
     operation: "Loja e TV internas; panfletagem externa nos acessos do Portão / Av. Kennedy.",
   },
@@ -265,8 +284,8 @@ export function createHub(
     polo: input.polo,
     closing: input.closing,
     rating: "Novo",
-    x: Math.min(735, Math.max(65, (anchor?.x ?? 400) + 28 + (offset % 3) * 18)),
-    y: Math.min(385, Math.max(45, (anchor?.y ?? 210) + 24 + (offset % 2) * 22)),
+    x: (anchor?.x ?? 400) + 6 + (offset % 3) * 4,
+    y: (anchor?.y ?? 210) + 5 + (offset % 2) * 5,
     media: "TV e mídia disponíveis para configuração nesta sessão.",
     operation: "Nova base de apoio para despacho, reposição e operação de campo.",
   };
@@ -292,7 +311,36 @@ export type NetworkOrder = {
   status: string;
   agent: string;
   purpose: string;
+  /** Pedido criado automaticamente por uma rota de panfletagem. */
+  kind?: "Abastecimento Panfletagem";
+  routeId?: number;
+  /** Ponto de entrega fora de uma unidade (centro da cerca). */
+  dest?: MapPoint;
+  load?: number;
+  deadline?: string;
+  /** Segundo do relógio da operação em que o motoboy foi acionado. */
+  dispatchedTick?: number;
 };
+export const ORDER_FLOW = ["Pendente", "Em coleta", "Em trânsito", "Entregue"] as const;
+/** Avanço do pedido depois do despacho: coleta, trânsito e entrega. */
+export function dispatchProgress(elapsedSeconds: number) {
+  return elapsedSeconds >= 45 ? "Entregue" : elapsedSeconds >= 20 ? "Em trânsito" : "Em coleta";
+}
+export function orderEndpoints(order: NetworkOrder, source: Hub[] = hubs) {
+  const from = getHub(order.originHub, source);
+  const to = order.dest ?? getHub(order.destinationHub, source);
+  return from && to ? { from: { x: from.x, y: from.y }, to: { x: to.x, y: to.y } } : undefined;
+}
+/** Motoboys online ordenados pela distância até o ponto de coleta. */
+export function rankCouriers<T extends { role: string; status: string; x: number; y: number }>(
+  agents: T[],
+  point: MapPoint,
+) {
+  return agents
+    .filter((a) => a.role === "Motoboy" && a.status === "Online")
+    .map((agent) => ({ agent, km: distanceKm(agent, point) }))
+    .sort((a, b) => a.km - b.km);
+}
 export function createNetworkOrder(
   id: number,
   originHub: string,
@@ -300,7 +348,7 @@ export function createNetworkOrder(
   purpose: string,
   distance: string,
   eta: string,
-  status = "Aguardando",
+  status = "Pendente",
   agent = "Não atribuído",
   source: Hub[] = hubs,
 ): NetworkOrder {
@@ -322,7 +370,5 @@ export function findNearestAvailableAgent<
 >(agents: T[], hubId: string, source: Hub[] = hubs) {
   const hub = getHub(hubId, source);
   if (!hub) return undefined;
-  return agents
-    .filter((a) => a.role === "Motoboy" && a.status === "Online")
-    .sort((a, b) => Math.hypot(a.x - hub.x, a.y - hub.y) - Math.hypot(b.x - hub.x, b.y - hub.y))[0];
+  return rankCouriers(agents, hub)[0]?.agent;
 }

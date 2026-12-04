@@ -22,17 +22,20 @@ import { Button } from "@/components/ui/button";
 import { PageHeading, Status, DemoModal, TabButtons } from "./shared";
 import { useDemo } from "./demo-state";
 import { OperationMap } from "./operation-map";
-import { fieldPhoto, points, type Agent } from "./demo-data";
+import { fieldPhoto, points } from "./demo-data";
 import { toast } from "sonner";
 import { PoloSelector } from "./polo-selector";
 import {
-  hubs,
-  polos,
+  ORDER_FLOW,
   getHub,
   matchesPolo,
   createNetworkOrder,
-  findNearestAvailableAgent,
+  estimateTrip,
+  formatKm,
+  orderEndpoints,
+  rankCouriers,
 } from "./network-data";
+import { useRoadRoute } from "./road-route";
 import { isExpiredLicense } from "./demo-rules";
 export function TeamPage() {
   const { agents, setAgents, setSelectedAgent } = useDemo();
@@ -191,7 +194,7 @@ export function TeamPage() {
             ]);
             setOpen(false);
             setName("");
-            toast.success("Agente cadastrado na demonstração");
+            toast.success("Agente cadastrado");
           }}
         >
           <label>
@@ -275,76 +278,83 @@ export function DispatchPage() {
     orders,
     setOrders,
     agents,
-    setAgents,
     polo,
     selectedHub,
     setSelectedHub,
+    dispatchOrder,
     networkHubs: hubs,
   } = useDemo();
-  const [optimized, setOptimized] = useState(false);
   const [selected, setSelected] = useState<number | null>(null);
   const [open, setOpen] = useState(false);
   const [origin, setOrigin] = useState("araucaria");
   const [destination, setDestination] = useState("capela");
   const [purpose, setPurpose] = useState("Reposição de panfletos");
+  const [kind, setKind] = useState("Todos");
+  const [status, setStatus] = useState("Todos");
   const filtered = orders.filter(
-    (o) => matchesPolo(o.originHub, polo, hubs) || matchesPolo(o.destinationHub, polo, hubs),
+    (o) =>
+      (matchesPolo(o.originHub, polo, hubs) || matchesPolo(o.destinationHub, polo, hubs)) &&
+      (kind === "Todos" || (kind === "Abastecimento") === !!o.kind) &&
+      (status === "Todos" || o.status === status),
   );
   const current = filtered.find((o) => o.id === selected) ?? filtered[0];
-  function dispatch() {
-    if (!current || current.status !== "Aguardando") return;
-    const agent = findNearestAvailableAgent(agents, current.originHub, hubs);
-    if (!agent) {
-      toast.error("Nenhum motoboy online disponível para este despacho demonstrativo.");
-      return;
-    }
-    setOrders(
-      orders.map((o) =>
-        o.id === current.id ? { ...o, status: "Em coleta", agent: agent.name } : o,
-      ),
-    );
-    setAgents(agents.map((a) => (a.id === agent.id ? { ...a, status: "Em rota" } : a)));
-    toast.success(`Pedido #${current.id} despachado para ${agent.name} • Simulação`);
+  const ends = current ? orderEndpoints(current, hubs) : undefined;
+  const road = useRoadRoute(ends?.from, ends?.to);
+  const couriers = ends ? rankCouriers(agents, ends.from) : [];
+  function dispatch(agentId?: number) {
+    if (!current) return;
+    const courier = dispatchOrder(current.id, agentId);
+    if (courier) toast.success(`Pedido #${current.id} despachado para ${courier}`);
+    else toast.error("Nenhum motoboy online disponível para este pedido.");
   }
   return (
     <>
       <PageHeading
         eyebrow="MERCADÃO DOS CELULARES"
         title="Roteirização e Despacho"
-        description="Motorádio entre unidades: entregas, coletas e reposição de material."
+        description="Motorádio: pedidos avulsos entre unidades e abastecimento das rotas de panfletagem."
       >
         <Button variant="outline" onClick={() => setOpen(true)}>
           <Plus />
           Novo pedido
         </Button>
-        <Button
-          variant="outline"
-          disabled={!current}
-          onClick={() => {
-            setOptimized(true);
-            toast.success(
-              "Trajeto reorganizado na demonstração • estimativas não calculadas por GPS",
-            );
-          }}
-        >
-          <Route />
-          Otimizar rotas
-        </Button>
-        <Button disabled={!current || current.status !== "Aguardando"} onClick={dispatch}>
+        <Button disabled={!current || current.status !== "Pendente"} onClick={() => dispatch()}>
           <Send />
           Despachar para o mais próximo
         </Button>
       </PageHeading>
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+      <div className="mb-5 flex flex-wrap items-center gap-3">
         <PoloSelector />
-        <span className="text-[11px] text-muted-foreground">
-          {hubs.length} hubs • Distâncias e tempos ilustrativos
+        <select
+          aria-label="Filtrar tipo de pedido"
+          className="w-auto text-xs"
+          value={kind}
+          onChange={(e) => setKind(e.target.value)}
+        >
+          <option>Todos</option>
+          <option value="Abastecimento">Abastecimento Panfletagem</option>
+          <option value="Avulsos">Pedidos avulsos</option>
+        </select>
+        <select
+          aria-label="Filtrar status do pedido"
+          className="w-auto text-xs"
+          value={status}
+          onChange={(e) => setStatus(e.target.value)}
+        >
+          {["Todos", ...ORDER_FLOW].map((s) => (
+            <option key={s}>{s}</option>
+          ))}
+        </select>
+        <span className="ml-auto text-[11px] text-muted-foreground">
+          {orders.filter((o) => o.status === "Pendente").length} pendentes •{" "}
+          {orders.filter((o) => o.status === "Em coleta" || o.status === "Em trânsito").length} em
+          andamento
         </span>
       </div>
       <div className="grid gap-5 lg:grid-cols-[350px_minmax(0,1fr)]">
         <section>
           <h2 className="mb-3 text-sm font-semibold">
-            Pedidos do polo <span className="text-muted-foreground">{filtered.length}</span>
+            Fila de pedidos <span className="text-muted-foreground">{filtered.length}</span>
           </h2>
           <div className="space-y-3">
             {filtered.map((o) => (
@@ -356,6 +366,11 @@ export function DispatchPage() {
                   <strong className="text-xs">Pedido #{o.id}</strong>
                   <Status value={o.status} />
                 </div>
+                {o.kind && (
+                  <span className="mb-2 inline-block rounded bg-info-soft px-1.5 py-0.5 text-[9px] font-semibold text-info">
+                    [{o.kind}]
+                  </span>
+                )}
                 <p className="mb-4 text-[10px] text-primary">{o.purpose}</p>
                 <div className="space-y-3 border-l-2 border-dashed pl-3 text-xs">
                   <p>
@@ -375,46 +390,102 @@ export function DispatchPage() {
                   <span>{o.distance}</span>
                   <span>{o.eta}</span>
                   <span>{o.agent}</span>
+                  {o.deadline && (
+                    <span className="font-medium text-warning">Entregar até {o.deadline}</span>
+                  )}
                 </div>
                 <Button
                   variant="outline"
                   className="w-full text-xs"
-                  onClick={() => {
-                    setSelected(o.id);
-                    setOptimized(false);
-                  }}
+                  onClick={() => setSelected(o.id)}
                 >
                   <MapPin />
                   Ver rota
                 </Button>
               </article>
             ))}
-            {!filtered.length && <p className="empty-note">Nenhum pedido neste polo.</p>}
+            {!filtered.length && <p className="empty-note">Nenhum pedido com estes filtros.</p>}
           </div>
         </section>
         <section className="min-w-0 self-start">
           <div className="panel">
             <div className="panel-head">
-              <h2 className="panel-title">
-                {optimized ? "Rota otimizada • Simulação" : "Planejamento entre hubs"}
-              </h2>
+              <h2 className="panel-title">Trajeto do pedido</h2>
               <span className="text-xs text-primary">
                 {current ? `#${current.id}` : "Rede Mercadão"}
               </span>
             </div>
-            <OperationMap route orderId={current?.id ?? 0} optimized={optimized} />
-            <div className="flex flex-wrap items-center justify-between gap-2 p-4 text-xs">
-              <span>
-                {getHub(current?.originHub, hubs)?.name} →{" "}
-                {getHub(current?.destinationHub, hubs)?.name}
-              </span>
-              <span className="text-muted-foreground">
-                {current?.distance} • {current?.eta} • Estimativa fictícia
+            <OperationMap route orderId={current?.id ?? 0} />
+            {current && (
+              <>
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b p-4 text-xs">
+                  <span>
+                    {getHub(current.originHub, hubs)?.name} →{" "}
+                    {current.dest
+                      ? current.destination
+                      : getHub(current.destinationHub, hubs)?.name}
+                  </span>
+                  <span className="font-medium">
+                    {road ? `${formatKm(road.km)} • ${road.minutes} min` : "Calculando trajeto…"}
+                    <span className="ml-2 font-normal text-muted-foreground">
+                      {road?.byRoad ? "pelas ruas" : "estimativa"}
+                    </span>
+                  </span>
+                </div>
+                <ol className="grid grid-cols-4 gap-2 p-4" aria-label="Andamento do pedido">
+                  {ORDER_FLOW.map((step, i) => {
+                    const reached = ORDER_FLOW.indexOf(current.status as never) >= i;
+                    return (
+                      <li key={step} className="text-center text-[10px]">
+                        <span
+                          className={`mb-1.5 block h-1.5 rounded-full ${reached ? "bg-primary" : "bg-muted"}`}
+                        />
+                        <span className={reached ? "font-semibold" : "text-muted-foreground"}>
+                          {step}
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </>
+            )}
+          </div>
+          <div className="panel mt-5">
+            <div className="panel-head">
+              <h2 className="panel-title">Motoboys online por proximidade da coleta</h2>
+              <span className="text-[10px] text-muted-foreground">
+                {couriers.length} disponíveis
               </span>
             </div>
+            {couriers.map(({ agent, km }, i) => (
+              <div
+                key={agent.id}
+                className="flex items-center gap-3 border-b px-5 py-3 last:border-0"
+              >
+                <img src={agent.photo} alt={agent.name} className="avatar" />
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs font-semibold">
+                    {agent.name}
+                    {i === 0 && <span className="ml-2 status status-online">Mais próximo</span>}
+                  </p>
+                  <p className="mt-1 text-[10px] text-muted-foreground">
+                    {formatKm(km)} do ponto de coleta
+                  </p>
+                </div>
+                <Button
+                  size="sm"
+                  variant={i === 0 ? "default" : "outline"}
+                  disabled={current?.status !== "Pendente"}
+                  onClick={() => dispatch(agent.id)}
+                >
+                  Despachar
+                </Button>
+              </div>
+            ))}
+            {!couriers.length && <p className="empty-note">Nenhum motoboy online disponível.</p>}
           </div>
           <div className="mt-5 border-y py-5">
-            <h3 className="mb-3 text-sm font-semibold">Pontos de apoio da rota</h3>
+            <h3 className="mb-3 text-sm font-semibold">Unidades do pedido</h3>
             {[current?.originHub, current?.destinationHub].map((id, i) => {
               const h = getHub(id, hubs);
               return h ? (
@@ -437,7 +508,12 @@ export function DispatchPage() {
           </div>
         </section>
       </div>
-      <DemoModal title="Novo pedido entre unidades" open={open} onClose={() => setOpen(false)}>
+      <DemoModal
+        title="Novo pedido entre unidades"
+        description="Pedido avulso de coleta e entrega."
+        open={open}
+        onClose={() => setOpen(false)}
+      >
         <label>
           Unidade de coleta
           <select value={origin} onChange={(e) => setOrigin(e.target.value)}>
@@ -476,6 +552,9 @@ export function DispatchPage() {
           disabled={origin === destination}
           onClick={() => {
             const id = Math.max(...orders.map((o) => o.id)) + 1;
+            const a = getHub(origin, hubs);
+            const b = getHub(destination, hubs);
+            const trip = a && b ? estimateTrip(a, b) : undefined;
             setOrders([
               ...orders,
               createNetworkOrder(
@@ -483,23 +562,26 @@ export function DispatchPage() {
                 origin,
                 destination,
                 purpose,
-                "A estimar",
-                "A estimar",
-                "Aguardando",
+                trip ? formatKm(trip.km) : "A estimar",
+                trip ? `${trip.minutes} min` : "A estimar",
+                "Pendente",
                 "Não atribuído",
                 hubs,
               ),
             ]);
             setOpen(false);
             setSelected(id);
-            toast.success("Pedido criado na demonstração");
+            setKind("Todos");
+            setStatus("Todos");
+            toast.success(`Pedido #${id} criado`);
           }}
         >
           Criar pedido
         </Button>
       </DemoModal>
       <DemoModal
-        title={getHub(selectedHub ?? undefined, hubs)?.name ?? "Ponto de apoio"}
+        title={getHub(selectedHub ?? undefined, hubs)?.name ?? "Unidade"}
+        description={getHub(selectedHub ?? undefined, hubs)?.city ?? ""}
         open={!!selectedHub}
         onClose={() => setSelectedHub(null)}
       >
@@ -511,219 +593,6 @@ export function DispatchPage() {
           <Link to="/unidades" onClick={() => setSelectedHub(null)}>
             Ver todas as unidades
           </Link>
-        </Button>
-      </DemoModal>
-    </>
-  );
-}
-export function FencesPage() {
-  const { polo, networkHubs: hubs } = useDemo();
-  const [list, setList] = useState(points);
-  const [hubId, setHubId] = useState("araucaria");
-  const [draw, setDraw] = useState(false);
-  const [vertices, setVertices] = useState<{ x: number; y: number }[]>([]);
-  const [name, setName] = useState("");
-  const [open, setOpen] = useState(false);
-  const [polygons, setPolygons] = useState<{ x: number; y: number }[][]>([]);
-  const [fenceConfig, setFenceConfig] = useState<
-    Record<number, { tolerance: number; readings: number }>
-  >({});
-  const [configPoint, setConfigPoint] = useState<number | null>(null);
-  const [tolerance, setTolerance] = useState(25);
-  const [readings, setReadings] = useState(3);
-  return (
-    <>
-      <PageHeading
-        title="Pontos e Cercas Virtuais"
-        description="Hubs de apoio e perímetros propostos no entorno das unidades."
-      >
-        <Button
-          onClick={() => {
-            setDraw(!draw);
-            setVertices([]);
-          }}
-        >
-          <PenTool />
-          {draw ? "Cancelar desenho" : "Desenhar nova cerca"}
-        </Button>
-      </PageHeading>
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <PoloSelector />
-        <span className="text-[10px] text-muted-foreground">
-          Cercas ilustrativas • cruzamentos exatos ainda não informados
-        </span>
-      </div>
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <section className="panel">
-          <div className="panel-head">
-            <h2 className="panel-title">Perímetros de atuação</h2>
-            <span className="text-xs text-muted-foreground">{list.length} pontos cadastrados</span>
-          </div>
-          <OperationMap
-            fence
-            vertices={vertices}
-            polygons={polygons}
-            drawing={draw}
-            onDraw={(x, y) => setVertices([...vertices, { x, y }])}
-          />
-          {draw && (
-            <div className="flex flex-wrap items-center justify-between gap-3 p-4 text-xs">
-              <span>
-                {vertices.length} vértices marcados •{" "}
-                {vertices.length < 3
-                  ? "Marque ao menos 3 pontos no mapa."
-                  : "Perímetro pronto para salvar."}
-              </span>
-              <Button disabled={vertices.length < 3} onClick={() => setOpen(true)}>
-                Salvar cerca
-              </Button>
-            </div>
-          )}
-        </section>
-        <section className="space-y-3">
-          {list
-            .filter((p) => matchesPolo(p.hubId, polo, hubs))
-            .map((p) => (
-              <article key={p.id} className="panel p-4">
-                <div className="flex items-center gap-2">
-                  <MapPin className="size-4 text-primary" />
-                  <h3 className="text-sm font-semibold">{p.name}</h3>
-                </div>
-                <p className="my-3 text-xs text-muted-foreground">
-                  {getHub(p.hubId, hubs)?.name} • {p.agent} • {p.time}
-                </p>
-                <Status value={p.inside ? "Dentro do perímetro" : "Fora do perímetro"} />
-                <p className="mt-3 text-[10px] text-muted-foreground">
-                  Tolerância: {fenceConfig[p.id]?.tolerance ?? 25} m • Alerta após{" "}
-                  {fenceConfig[p.id]?.readings ?? 3} leituras fora
-                </p>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="mt-3 w-full text-xs"
-                  onClick={() => {
-                    setConfigPoint(p.id);
-                    setTolerance(fenceConfig[p.id]?.tolerance ?? 25);
-                    setReadings(fenceConfig[p.id]?.readings ?? 3);
-                  }}
-                >
-                  Configurar cerca
-                </Button>
-              </article>
-            ))}
-        </section>
-      </div>
-      <DemoModal
-        title="Configurações da cerca"
-        open={configPoint !== null}
-        onClose={() => setConfigPoint(null)}
-      >
-        <form
-          className="grid gap-4"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (configPoint === null) return;
-            setFenceConfig((prev) => ({ ...prev, [configPoint]: { tolerance, readings } }));
-            setConfigPoint(null);
-            toast.success("Configurações da cerca salvas na sessão");
-          }}
-        >
-          <label>
-            Margem de tolerância (m)
-            <input
-              required
-              type="number"
-              min="0"
-              max="500"
-              value={tolerance}
-              onChange={(e) => setTolerance(Number(e.target.value))}
-            />
-          </label>
-          <label>
-            Alertar após leituras seguidas fora do perímetro
-            <input
-              required
-              type="number"
-              min="1"
-              max="20"
-              value={readings}
-              onChange={(e) => setReadings(Number(e.target.value))}
-            />
-          </label>
-          <Button type="submit">Salvar configurações da cerca</Button>
-        </form>
-      </DemoModal>
-      <DemoModal title="Nova cerca virtual" open={open} onClose={() => setOpen(false)}>
-        <label>
-          Hub de apoio
-          <select value={hubId} onChange={(e) => setHubId(e.target.value)}>
-            {hubs.map((h) => (
-              <option key={h.id} value={h.id}>
-                {h.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Nome do ponto
-          <input
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="Cruzamento / endereço"
-          />
-        </label>
-        <label>
-          Promotor escalado
-          <select>
-            <option>Ana Oliveira</option>
-            <option>Mariana Costa</option>
-          </select>
-        </label>
-        <label>
-          Margem de tolerância (m)
-          <input
-            type="number"
-            min="0"
-            max="500"
-            value={tolerance}
-            onChange={(e) => setTolerance(Number(e.target.value))}
-          />
-        </label>
-        <label>
-          Leituras seguidas fora para alertar
-          <input
-            type="number"
-            min="1"
-            max="20"
-            value={readings}
-            onChange={(e) => setReadings(Number(e.target.value))}
-          />
-        </label>
-        <Button
-          disabled={!name.trim()}
-          onClick={() => {
-            const pointId = Date.now();
-            setFenceConfig((prev) => ({ ...prev, [pointId]: { tolerance, readings } }));
-            setList([
-              ...list,
-              {
-                id: pointId,
-                name,
-                hubId,
-                agent: "Ana Oliveira",
-                time: "09:00 – 18:00",
-                inside: true,
-              },
-            ]);
-            setPolygons([...polygons, vertices]);
-            setVertices([]);
-            setOpen(false);
-            setDraw(false);
-            setName("");
-            toast.success("Cerca demonstrativa cadastrada");
-          }}
-        >
-          Confirmar cerca
         </Button>
       </DemoModal>
     </>
@@ -777,7 +646,7 @@ export function EvidencePage() {
       >
         <span className="status status-online">
           <ShieldCheck className="size-3" />
-          Verificação anti-fraude • Demo
+          Verificação anti-fraude
         </span>
       </PageHeading>
       <div className="mb-5 flex flex-wrap items-end gap-3">
@@ -835,8 +704,8 @@ export function EvidencePage() {
                   className="size-full object-cover"
                 />
                 <div className="absolute bottom-0 left-0 right-0 bg-overlay p-3 text-[9px] text-device-foreground">
-                  {i.date.split("-").reverse().join("/")} • {i.time} • Localização simulada •
-                  Araucária / Curitiba
+                  {i.date.split("-").reverse().join("/")} • {i.time} • Localização • Araucária /
+                  Curitiba
                 </div>
               </div>
               <div className="p-4">
@@ -896,8 +765,8 @@ export function EvidencePage() {
             <Status value={current.status} />
             <EvidenceValidation />
             <p className="text-xs text-muted-foreground">
-              {current.count} panfletos • {current.time} • Coordenadas: Localização simulada •
-              Araucária / Curitiba
+              {current.count} panfletos • {current.time} • Coordenadas: Localização • Araucária /
+              Curitiba
             </p>
           </>
         )}

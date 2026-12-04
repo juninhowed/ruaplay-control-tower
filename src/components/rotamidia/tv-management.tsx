@@ -94,7 +94,7 @@ export function TVManagement() {
   const [editing, setEditing] = useState<Playlist | null>(null);
   function pair() {
     if (!isValidPairingPin(pin)) {
-      setError("Digite um PIN demonstrativo de 6 dígitos.");
+      setError("Digite um PIN de 6 dígitos.");
       return;
     }
     setTVs([
@@ -116,7 +116,7 @@ export function TVManagement() {
     setPin("");
     setTvName("");
     setError("");
-    toast.success("TV pareada na demonstração");
+    toast.success("TV pareada");
   }
   return (
     <>
@@ -353,8 +353,7 @@ export function TVManagement() {
             </Button>
           </div>
           <p className="mb-4 text-[11px] text-muted-foreground">
-            Lojas de rua: fechamento 20h • Palladium: 23h. Grade de demonstração; horários de
-            abertura não informados.
+            Lojas de rua: fechamento 20h • Palladium: 23h. Horários de abertura não informados.
           </p>
           <div className="panel mb-5 overflow-x-auto">
             <div className="grid min-w-[650px] grid-cols-7 divide-x">
@@ -432,9 +431,7 @@ export function TVManagement() {
           <>
             <div className="flex items-center gap-3 rounded-md bg-accent p-4 text-primary">
               <Monitor />
-              <p className="text-xs">
-                Pareamento demonstrativo • sem conexão com dispositivos reais.
-              </p>
+              <p className="text-xs">Informe o PIN exibido na tela da TV.</p>
             </div>
             <label>
               Unidade da TV
@@ -514,10 +511,7 @@ export function TVManagement() {
               controls
               className="aspect-video w-full rounded-md"
             />
-            <Button
-              variant="outline"
-              onClick={() => toast.success("Reinicialização demonstrativa solicitada")}
-            >
+            <Button variant="outline" onClick={() => toast.success("Reinicialização solicitada")}>
               Reiniciar player
             </Button>
           </>
@@ -586,7 +580,7 @@ export function TVManagement() {
               onClick={() => {
                 setPlaylists([...playlists.filter((p) => p.id !== editing.id), editing]);
                 setModal("");
-                toast.success("Playlist salva na demonstração");
+                toast.success("Playlist salva");
               }}
             >
               Salvar programação

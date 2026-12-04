@@ -267,7 +267,7 @@ export function FinancePage() {
     link.download = "folha-ruaplay-20-a-26-nov-2026.csv";
     link.click();
     URL.revokeObjectURL(url);
-    toast.success("Folha de pagamento exportada • Dados fictícios");
+    toast.success("Folha de pagamento exportada");
   }
   return (
     <>
@@ -301,7 +301,7 @@ export function FinancePage() {
           icon={<Clock className="size-4" />}
         />
       </div>
-      <Panel title="Fechamento por agente" note="Valores fictícios">
+      <Panel title="Fechamento por agente" note="Valores">
         <Table
           head={[
             "Agente",
@@ -399,7 +399,7 @@ export function AttendancePage() {
                 disabled={called.includes(r.name)}
                 onClick={() => {
                   setCalled([...called, r.name]);
-                  toast.success(`${r.name} acionado para substituição • Simulação`);
+                  toast.success(`${r.name} acionado para substituição`);
                 }}
               >
                 <UserRoundCheck />

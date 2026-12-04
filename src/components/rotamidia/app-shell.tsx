@@ -5,7 +5,6 @@ import {
   LayoutDashboard,
   Users,
   Route,
-  MapPinned,
   Camera,
   Monitor,
   ChartNoAxesCombined,
@@ -39,14 +38,13 @@ import { Button } from "@/components/ui/button";
 import { DemoModal } from "./shared";
 import { useDemo } from "./demo-state";
 const navigation = [
-  { label: "Visão Geral", to: "/", icon: LayoutDashboard },
+  { label: "Torre de Controle", to: "/", icon: LayoutDashboard },
+  { label: "Panfletagem e Cercas", to: "/rotas-panfletagem", icon: Waypoints },
+  { label: "Roteirização e Despacho", to: "/despacho", icon: Route },
   { label: "Rastreamento e Histórico", to: "/rastreamento", icon: Radio },
   { label: "Unidades e Polos", to: "/unidades", icon: Store },
   { label: "Equipe e Frota", to: "/equipe", icon: Users },
-  { label: "Roteirização e Despacho", to: "/despacho", icon: Route },
-  { label: "Pontos e Cercas Virtuais", to: "/pontos", icon: MapPinned },
   { label: "Estoque de Material", to: "/estoque", icon: Package },
-  { label: "Rotas de Panfletagem", to: "/rotas-panfletagem", icon: Waypoints },
   { label: "Comprovações", to: "/comprovacoes", icon: Camera },
   { label: "Gestão de TVs e Mídia", to: "/tvs", icon: Monitor },
   { label: "Relatórios e BI", to: "/relatorios", icon: ChartNoAxesCombined },
@@ -114,7 +112,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <span className="text-left">
               Rede Mercadão
               <span className="block text-[9px] font-normal text-muted-foreground">
-                Curitiba e região • Demo
+                Curitiba e região
               </span>
             </span>
             <ChevronDown className="ml-auto size-3" />
@@ -287,7 +285,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </span>
           <span className="flex items-center gap-1.5">
             <span className="status-dot text-success" />
-            Todos os sistemas operacionais<span className="ml-3">v.0.1 • Demo</span>
+            Todos os sistemas operacionais<span className="ml-3">v.0.2</span>
           </span>
         </footer>
       </div>
@@ -332,7 +330,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 Segurança e preferências
               </Link>
             </Button>
-            <Button variant="ghost" onClick={() => setModal("Sessão demonstrativa")}>
+            <Button variant="ghost" onClick={() => setModal("Sessão")}>
               <LogOut />
               Sair
             </Button>
@@ -340,11 +338,11 @@ export function AppShell({ children }: { children: ReactNode }) {
         ) : modal === "Rede Mercadão" ? (
           <p>
             Mercadão dos Celulares • Rede de unidades e polos logísticos em Araucária, Curitiba e
-            Fazenda Rio Grande. Novos cadastros são válidos nesta sessão.
+            Fazenda Rio Grande.
           </p>
         ) : (
           <p className="text-sm text-muted-foreground">
-            Ambiente demonstrativo sem conexão com operações reais. Contato: contato@ruaplay.example
+            Suporte da operação: contato@ruaplay.example
           </p>
         )}
       </DemoModal>

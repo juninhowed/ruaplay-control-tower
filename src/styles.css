@@ -399,42 +399,113 @@
   height: 416px;
   overflow: hidden;
 }
-.map-surface .react-transform-wrapper {
+.map-leaflet {
   width: 100%;
   height: 100%;
-}
-.map-surface .react-transform-component {
-  width: 100%;
-  height: 100%;
-}
-.map-svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  min-width: 620px;
-}
-.map-roads {
-  stroke: var(--map-road);
-  fill: none;
-}
-.map-street {
-  fill: var(--map-label);
-  font-size: 9px;
+  z-index: 0;
+  background: var(--map);
   font-family: var(--font-sans);
 }
-.map-neighborhood {
-  fill: var(--map-label);
-  font-size: 11px;
-  letter-spacing: 2px;
-  font-weight: 500;
+.map-drawing .map-leaflet {
+  cursor: crosshair;
 }
-.map-controls {
+.map-loading {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  font-size: 11px;
+  color: var(--muted-foreground);
+}
+.dark .map-leaflet .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.92) contrast(0.9);
+}
+.map-select {
   position: absolute;
-  bottom: 24px;
-  right: 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
+  top: 16px;
+  right: 16px;
+  z-index: 2;
+}
+.pin {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 2px solid var(--card);
+  color: var(--primary-foreground);
+  font-size: 10px;
+  font-weight: 700;
+  box-shadow: var(--shadow-soft);
+  cursor: pointer;
+}
+.pin svg {
+  width: 13px;
+  height: 13px;
+}
+.pin-hub-a {
+  background: var(--primary);
+}
+.pin-hub-b {
+  background: var(--info);
+}
+.pin-hub-c,
+.pin-tv {
+  background: var(--media);
+}
+.pin-tv-off,
+.pin-outside {
+  background: var(--destructive);
+}
+.pin-courier,
+.pin-route {
+  background: var(--info);
+}
+.pin-inside {
+  background: var(--success);
+}
+.pin-offline {
+  background: var(--muted-foreground);
+}
+.pin-point {
+  background: var(--warning);
+}
+.pin-stop {
+  background: var(--card);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+.pin-outside {
+  outline: 4px solid color-mix(in oklab, var(--destructive) 30%, transparent);
+}
+.pin-selected {
+  outline: 5px solid color-mix(in oklab, var(--info) 35%, transparent);
+}
+.fence-shape {
+  stroke: var(--success);
+  fill: var(--success);
+  fill-opacity: 0.16;
+}
+.fence-alert {
+  stroke: var(--destructive);
+  fill: var(--destructive);
+}
+.fence-draft {
+  fill-opacity: 0.1;
+}
+.fence-vertex {
+  stroke: var(--card);
+  fill: var(--success);
+  fill-opacity: 1;
+}
+.route-line {
+  stroke: var(--info);
+  fill: none;
+}
+.track-line {
+  stroke: var(--primary);
+  fill: none;
+}
+.pin-path {
+  stroke: var(--warning);
+  fill: none;
 }
 .map-legend {
   position: absolute;
@@ -447,19 +518,14 @@
   box-shadow: var(--shadow-soft);
   font-size: 10px;
   display: flex;
+  flex-wrap: wrap;
   gap: 14px;
-}
-.map-marker {
-  cursor: pointer;
-}
-.map-marker:hover {
-  filter: brightness(1.08);
-}
-.live-marker {
-  transition: transform 3.8s linear;
+  z-index: 2;
+  max-width: calc(100% - 32px);
 }
 .tracking-floating {
   position: absolute;
+  z-index: 3;
   left: 16px;
   top: 58px;
   width: min(280px, calc(100% - 80px));
@@ -563,9 +629,6 @@
   height: 180px;
   border-radius: 8px;
 }
-.phone .map-svg {
-  min-width: 450px;
-}
 .device-screen {
   background: var(--device);
   color: var(--device-foreground);
@@ -656,4 +719,9 @@
     animation: none !important;
     transition: none !important;
   }
+}
+.fence-draft-map .map-surface {
+  height: 260px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
 }

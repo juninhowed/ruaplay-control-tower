@@ -44,12 +44,12 @@ export function TVPlayer() {
                 Ruaplay
               </div>
               <h2 className="mb-2 text-xl font-semibold">Conecte esta tela</h2>
-              <p className="text-xs opacity-60">Pareamento demonstrativo</p>
+              <p className="text-xs opacity-60">Pareamento</p>
               <p className="mt-6 text-[10px] opacity-60">CÓDIGO DE PAREAMENTO</p>
               <p className="my-3 text-5xl font-semibold">482 691</p>
               <Button onClick={() => setTab("Em exibição")}>
                 <Link2 />
-                Simular pareamento
+                Parear tela
               </Button>
             </div>
             <div className="rounded-lg bg-card p-5">
@@ -59,7 +59,7 @@ export function TVPlayer() {
                 fgColor="var(--foreground)"
                 bgColor="var(--card)"
               />
-              <p className="mt-3 text-[10px] text-muted-foreground">QR Code demonstrativo</p>
+              <p className="mt-3 text-[10px] text-muted-foreground">QR Code</p>
             </div>
           </div>
         ) : (
@@ -69,7 +69,7 @@ export function TVPlayer() {
               <span>TV Araucária • Ofertas Mercadão</span>
               <span className="flex items-center gap-2">
                 <Wifi className="size-3" />
-                Online • Demo
+                Online
               </span>
             </div>
           </>
@@ -77,7 +77,7 @@ export function TVPlayer() {
       </div>
       <div className="mt-4 flex flex-wrap justify-between gap-2 text-[10px] text-muted-foreground">
         <span>Formato 16:9 • Player Ruaplay</span>
-        <span>PIN fictício • Sem conexão com dispositivos reais</span>
+        <span>PIN de pareamento • Sem conexão com dispositivos reais</span>
       </div>
     </>
   );

@@ -70,7 +70,7 @@ export function TrackingHistoryPage() {
       >
         <span className="status status-online">
           <ShieldCheck className="size-3" />
-          Histórico simulado
+          Histórico de trajetos
         </span>
       </PageHeading>
       <div className="mb-6 flex flex-wrap items-end gap-4">

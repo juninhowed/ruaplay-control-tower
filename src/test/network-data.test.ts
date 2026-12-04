@@ -8,6 +8,11 @@ import {
   createHub,
   matchesPolo,
   findNearestAvailableAgent,
+  rankCouriers,
+  dispatchProgress,
+  ORDER_FLOW,
+  project,
+  unproject,
 } from "@/components/rotamidia/network-data";
 import { initialTVs, initialOrders } from "@/components/rotamidia/demo-data";
 
@@ -62,16 +67,18 @@ describe("Rede Mercadão dos Celulares", () => {
     );
     expect(order.origin).toBe("Av. Dr. Vítor do Amaral, 33 – Centro, Araucária - PR");
     expect(order.destination).toBe("R. Avestruz, 321 – Capela Velha, Araucária - PR");
-    expect(order.status).toBe("Aguardando");
+    expect(order.status).toBe("Pendente");
     expect(initialOrders.every((o) => getHub(o.originHub) && getHub(o.destinationHub))).toBe(true);
   });
   it("dispatches only the nearest online motoboy, excluding busy and offline agents", () => {
+    const base = getHub("araucaria") ?? { x: 0, y: 0 };
+    const at = (dx: number, dy: number) => ({ x: base.x + dx, y: base.y + dy });
     const agents = [
-      { name: "Offline", role: "Motoboy", status: "Offline", x: 138, y: 241 },
-      { name: "Ocupado", role: "Motoboy", status: "Em rota", x: 138, y: 241 },
-      { name: "Promotor", role: "Promotor", status: "Online", x: 138, y: 241 },
-      { name: "Perto", role: "Motoboy", status: "Online", x: 140, y: 242 },
-      { name: "Longe", role: "Motoboy", status: "Online", x: 500, y: 300 },
+      { name: "Offline", role: "Motoboy", status: "Offline", ...at(0, 0) },
+      { name: "Ocupado", role: "Motoboy", status: "Em rota", ...at(0, 0) },
+      { name: "Promotor", role: "Promotor", status: "Online", ...at(0, 0) },
+      { name: "Perto", role: "Motoboy", status: "Online", ...at(2, 1) },
+      { name: "Longe", role: "Motoboy", status: "Online", ...at(200, 60) },
     ];
     expect(findNearestAvailableAgent(agents, "araucaria")?.name).toBe("Perto");
     expect(
@@ -109,7 +116,7 @@ describe("Rede Mercadão dos Celulares", () => {
       "Reposição de material",
       "A estimar",
       "A estimar",
-      "Aguardando",
+      "Pendente",
       "Não atribuído",
       network,
     );
@@ -117,5 +124,34 @@ describe("Rede Mercadão dos Celulares", () => {
     expect(order.destination).toBe("R. Nicola Pellanda, 100 – Boa Vista, Curitiba - PR");
     expect(matchesPolo(unit.id, "centro", network)).toBe(true);
     expect(matchesPolo(unit.id, "sul", network)).toBe(false);
+  });
+});
+
+describe("despacho por proximidade e andamento", () => {
+  it("ranks online couriers by distance to the pickup point", () => {
+    const pickup = { x: 100, y: 100 };
+    const ranked = rankCouriers(
+      [
+        { name: "Longe", role: "Motoboy", status: "Online", x: 140, y: 100 },
+        { name: "Perto", role: "Motoboy", status: "Online", x: 104, y: 103 },
+        { name: "Ocupado", role: "Motoboy", status: "Em rota", x: 100, y: 100 },
+        { name: "Promotor", role: "Promotor", status: "Online", x: 100, y: 100 },
+      ],
+      pickup,
+    );
+    expect(ranked.map((r) => r.agent.name)).toEqual(["Perto", "Longe"]);
+    // 5 unidades de mapa = 375 m.
+    expect(ranked[0]?.km).toBeCloseTo(0.375);
+  });
+  it("moves a dispatched order through coleta, trânsito and entregue", () => {
+    expect(ORDER_FLOW).toEqual(["Pendente", "Em coleta", "Em trânsito", "Entregue"]);
+    expect(dispatchProgress(0)).toBe("Em coleta");
+    expect(dispatchProgress(20)).toBe("Em trânsito");
+    expect(dispatchProgress(45)).toBe("Entregue");
+  });
+  it("converts real coordinates to the operation plane and back", () => {
+    const [lat, lng] = unproject(project(-25.5802, -49.3961));
+    expect(lat).toBeCloseTo(-25.5802, 4);
+    expect(lng).toBeCloseTo(-49.3961, 4);
   });
 });

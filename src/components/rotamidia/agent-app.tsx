@@ -137,7 +137,7 @@ export function AgentApp() {
       <PageHeading title="App do Agente" description="A operação acompanha quem está na rua.">
         <span className="status status-online">
           <Smartphone className="size-3" />
-          Demonstração interativa
+          Aplicativo de campo
         </span>
       </PageHeading>
       <div className="mx-auto grid max-w-4xl gap-10 lg:grid-cols-[344px_minmax(0,1fr)]">
@@ -325,7 +325,7 @@ export function AgentApp() {
                     <>
                       <h3 className="mb-3 text-xs font-semibold">Suas corridas</h3>
                       {orders
-                        .filter((o) => o.status !== "Aguardando")
+                        .filter((o) => o.status !== "Pendente")
                         .map((o) => (
                           <div key={o.id} className="mb-3 border-b pb-3">
                             <div className="flex justify-between">
@@ -490,7 +490,7 @@ export function AgentApp() {
                       {order?.destination}
                     </p>
                   </div>
-                  {order?.status !== "Concluído" && (
+                  {order?.status !== "Entregue" && (
                     <Button
                       className="mt-5 h-12 w-full"
                       onClick={() => {
@@ -597,7 +597,7 @@ export function AgentApp() {
                     <div key={d} className="border-b py-4">
                       <div className="flex items-center justify-between">
                         <strong className="text-xs">{d}</strong>
-                        <Status value="Concluído" />
+                        <Status value="Entregue" />
                       </div>
                       <p className="mt-2 text-xs text-muted-foreground">
                         09:00 – 18:00 •{" "}
@@ -620,7 +620,7 @@ export function AgentApp() {
                     <p className="text-sm">
                       {role === "Promotor"
                         ? `${count} panfletos distribuídos`
-                        : `${orders.filter((o) => o.status === "Concluído").length} entregas concluídas`}
+                        : `${orders.filter((o) => o.status === "Entregue").length} entregas concluídas`}
                     </p>
                     <p className="text-xs text-muted-foreground">
                       {proofs} comprovações • Dados demonstrativos
@@ -754,7 +754,7 @@ export function AgentApp() {
                 <p className="text-xs font-medium">
                   {role === "Promotor"
                     ? `${count} panfletos contabilizados`
-                    : `${orders.filter((o) => o.status === "Concluído").length} entregas concluídas`}
+                    : `${orders.filter((o) => o.status === "Entregue").length} entregas concluídas`}
                 </p>
                 <p className="mt-1 text-[10px] text-muted-foreground">Registro da sessão</p>
               </div>
